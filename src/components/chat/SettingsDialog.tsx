@@ -4,11 +4,12 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Button } from '@/components/ui/button'
 import { FieldRow, Input } from '@/components/ui/field'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Switch } from '@/components/ui/switch'
 import { useApp } from '@/lib/store'
 import { PROVIDERS, detectProvider, isProxyEndpoint } from '@/lib/providers'
 import { testConnection } from '@/lib/llm'
 import { cn } from '@/lib/utils'
+import { KeySourceRow } from './KeySourceRow'
+import { ToggleRow } from './ToggleRow'
 
 export function SettingsDialog() {
   const open = useApp((s) => s.settingsOpen)
@@ -136,6 +137,12 @@ export function SettingsDialog() {
             </FieldRow>
           </div>
 
+          <KeySourceRow
+            apiKey={draft.apiKey}
+            baseUrl={draft.baseUrl}
+            sessionOnlyKey={draft.sessionOnlyKey}
+          />
+
           <div className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--surface-muted))]/60 p-3">
             <div className="flex items-center justify-between">
               <div>
@@ -232,27 +239,5 @@ export function SettingsDialog() {
         </div>
       </DialogContent>
     </Dialog>
-  )
-}
-
-function ToggleRow({
-  title,
-  desc,
-  checked,
-  onChange,
-}: {
-  title: string
-  desc: string
-  checked: boolean
-  onChange: (v: boolean) => void
-}) {
-  return (
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <p className="text-[12.5px] font-semibold text-ink-700 dark:text-ink-100">{title}</p>
-        <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-400">{desc}</p>
-      </div>
-      <Switch checked={checked} onCheckedChange={onChange} aria-label={title} className="mt-1" />
-    </div>
   )
 }
