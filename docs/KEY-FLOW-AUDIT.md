@@ -51,8 +51,8 @@ curl -s https://<worker>/health | jq   # mode 字段直接告诉你代理有没�
 
 ## 4. P1 建议（未做，按优先级）
 
-1. **设置页增加「当前生效的 Key 来源」一行**（本机 / 代理 / 无），比徽标更直观；
-2. **`sessionOnlyKey` 打开时给出即时提示**：新标签页需要重新粘贴，避免误判成"丢 Key"；
+1. ~~**设置页增加「当前生效的 Key 来源」一行**（本机 / 代理 / 无），比徽标更直观~~ ✅ 已完成：`src/lib/key-source.ts` `resolveKeySource()` + `src/components/chat/KeySourceRow.tsx`，三态文案与 §「密钥放在哪」表一一对应，本机持钥时显示掩码；
+2. **`sessionOnlyKey` 打开时给出即时提示**：新标签页需要重新粘贴，避免误判成"丢 Key" —— 「Key 来源」一行已给出「仅本标签页有效，关掉即失效」，新标签页需重新粘贴这件事仍待补；
 3. **测试连接按钮在代理模式下提示**「由代理决定模型权限」，否则 404/401 会被误读成 Key 无效；
 4. **`loadSettings` 清理陈旧副本**：session 与 local 同时存在时删掉另一份，避免切换开关后旧 Key 复活；
 5. **Worker 增加可选的 `ALLOWED_ORIGIN`**（当前 `Access-Control-Allow-Origin: *`，任何人可借用你的额度）。

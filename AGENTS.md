@@ -118,6 +118,7 @@ pnpm build     # tsc -b && vite build，必须 0 error
 任何让「心伴」产出回复的实现（真实模型、演示引擎、未来的新 provider）都必须遵守
 [.cursor/skills/xinban-companion-reply/SKILL.md](.cursor/skills/xinban-companion-reply/SKILL.md) 的结构约束。
 改格式先改 Skill 文件，再改 `prompt.ts` 与 `demo.ts`。
+速查版（两段式 + 4 组好/坏对照 + 禁语清单）见 [docs/VOICE-GUIDE.md](docs/VOICE-GUIDE.md)。
 
 ## 10. 依据与延伸阅读
 

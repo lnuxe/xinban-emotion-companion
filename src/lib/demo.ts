@@ -1,16 +1,17 @@
 import { detectEmotion } from './safety'
 import { GENERIC_SOURCE, matchTopic } from '@/data/topics'
+import type { TopicEntry } from '@/data/topics'
 import type { EmotionKey } from './types'
 
 const REFLECT: Record<EmotionKey, string> = {
   焦虑: '那种「怎么努力都追不上」的紧绷感，会让人连休息都觉得内疚。',
-  低落: '情绪掉下去的时候，连起床、回消息这些小事都要额外用力，这不是懒。',
+  低落: '情绪掉下去的时候，起床、回消息这些小事都要额外用力。',
   愤怒: '被这样对待，生气是很自然的反应，你的界限被踩到了。',
-  孤独: '一个人扛着的时候，最难的是没有人知道你在扛。',
+  孤独: '自己扛着的时候，最难的是没有人知道你在扛。',
   疲惫: '你不是不够坚强，是消耗得太久，身体先替你喊停了。',
   迷茫: '看不清方向的时候，人很容易怀疑是不是自己有问题，其实只是还缺几个能试的小台阶。',
   委屈: '明明不是你的错，却要你先消化情绪，这种憋着的滋味很难受。',
-  平静: '你说得挺平静的，但能把这件事讲出来，说明它在你心里并不轻。',
+  平静: '你能这么平静地说出来，说明这件事在你心里其实不轻。',
   愉悦: '这份开心值得被认真接住，不是随口一句「还好啦」就能带过的。',
 }
 
@@ -27,6 +28,25 @@ const CLOSERS: Record<EmotionKey, string[]> = {
 }
 
 /**
+ * 共情句必须落在对方说过的词上。
+ * 「我理解你」这类句子换到另一个人的对话里照样成立，等于没听，
+ * 所以能从原话里捞出一个具体词时，先把它捞出来（见 docs/VOICE-GUIDE.md）。
+ */
+function pickAnchor(text: string, entry: TopicEntry | null): string | null {
+  if (!entry) return null
+  let anchor: string | null = null
+  for (const word of entry.keywords) {
+    if (word.length < 2 || !text.includes(word)) continue
+    if (!anchor || word.length > anchor.length) anchor = word
+  }
+  return anchor
+}
+
+function composeReflect(reflect: string, anchor: string | null): string {
+  return anchor ? `你说到「${anchor}」。${reflect}` : reflect
+}
+
+/**
  * 本地演示引擎：零密钥、零网络也能体验完整交互。
  * 结构复刻原项目演示模式（reflection + 具体建议 + 开放式提问），内容重新撰写。
  */
@@ -36,18 +56,21 @@ export function demoReply(
 ): { content: string; emotion: EmotionKey; source: string } {
   const emotion = presetEmotion ?? detectEmotion(text).key
   const { entry } = matchTopic(text)
-  const reflect = REFLECT[emotion]
+  const reflect = composeReflect(REFLECT[emotion], pickAnchor(text, entry))
   const closers = CLOSERS[emotion]
   const closer = closers[Math.floor(Math.random() * closers.length)]
 
   if (!entry) {
+    // 主题没命中就拿不到细节，不假装听懂：先给情绪层面的承接，再给一个今天能做完的动作，细节靠提问补
     return {
       emotion,
       source: GENERIC_SOURCE,
       content: [
-        '我在听。' + reflect,
+        reflect,
         '',
-        '可以多告诉我一点吗——发生了什么，你最先感觉到不舒服的是哪一部分？',
+        '今天先做一件最省力的事：把最占脑子的那件事写成一句话，写完就停，先不解决它。',
+        '',
+        '愿意的话，把那句话念给我听，它具体是怎么压着你的？',
         '',
         '（当前是本地演示模式：在「模型设置」里填入任意 OpenAI 兼容的密钥，就能变成真实的流式对话。）',
       ].join('\n'),

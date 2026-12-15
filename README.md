@@ -80,7 +80,7 @@
 **安全**
 - 分级危机识别 + 固定安全回复（不经过模型）
 - 危机资源面板：全国 12356、希望 24、北京心理危机干预中心等 10 条热线，一键拨号
-- 4-7-8 呼吸动画、5-4-3-2-1 着陆练习
+- 4-7-8 呼吸动画，可选阶段提示音（Web Audio 实时合成，默认很轻、可静音；系统要求减少动效时默认关）、5-4-3-2-1 着陆练习
 - 全站免责声明：不是心理咨询、不做诊断
 
 **工程**
@@ -208,6 +208,10 @@ curl -s https://<worker>/health | jq   # 确认 mode=server-key
 | 代理透传 BYOK | 浏览器，代理只做 CORS 中转 | 填代理地址 + Key | 团队共用一个入口，每人自带 Key |
 | **代理持 Key** | 只在 Worker 的 `UPSTREAM_KEY` | 填 Worker 地址，**Key 留空** | 公开站点给访客用，前端永不接触密钥 |
 
+设置对话框里「接口地址 / API Key」下面那行 **Key 来源** 就是上表的实时回显，改完立刻能看对不对：
+「未配置，当前为本地演示」/「本机浏览器（localStorage / sessionStorage）」+ 掩码 /「代理侧 UPSTREAM_KEY（本机不持有密钥）」。
+代理地址上又填了 Key 时算「本机持钥、直传代理」，并额外标注会随标签页失效（`sessionOnlyKey`）。
+
 「代理拿不到 Key」几乎都落在这三种错配上，按顺序自查：
 
 1. 页面里填的地址是不是**厂商**地址，而 Key 只配在了 Worker 里 → 两者必须配对；
@@ -252,6 +256,7 @@ pnpm test:worker   # 8 条断言，把上面四类错配变成可复现的用例
 
 - 协作与代码规范：[AGENTS.md](AGENTS.md)（目录约定、组件规范、安全红线、提交规范、验收门槛）
 - 「心伴」回复格式（给 Agent / 模型用的可执行规范）：[.cursor/skills/xinban-companion-reply/SKILL.md](.cursor/skills/xinban-companion-reply/SKILL.md)
+- 话术一页速查（两段式 + 4 组对照 + 禁语）：[docs/VOICE-GUIDE.md](docs/VOICE-GUIDE.md)
 - 设计笔记与取舍记录：[docs/DESIGN-NOTES.md](docs/DESIGN-NOTES.md)
 - 参考文献（含链接与读法）：[docs/REFERENCES.md](docs/REFERENCES.md)
 
