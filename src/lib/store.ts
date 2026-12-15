@@ -209,7 +209,7 @@ export const useApp = create<AppState>((set, get) => ({
     const emotion: EmotionKey =
       verdict.level !== 'none'
         ? '低落'
-        : local.confidence < 0.5 && topic
+        : local.confidence < 0.8 && topic
           ? (topic.emotion as EmotionKey)
           : local.key
 

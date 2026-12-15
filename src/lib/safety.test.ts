@@ -81,4 +81,13 @@ describe('detectEmotion', () => {
   it('空输入兜底为平静', () => {
     expect(detectEmotion('').key).toBe('平静')
   })
+
+  it('被否定的正向词不判成愉悦（「他还 不高兴」）', () => {
+    expect(detectEmotion('我说了他，他还 不高兴').key).not.toBe('愉悦')
+  })
+
+  it('弱信号不给高置信，便于上层用主题兜底', () => {
+    expect(detectEmotion('室友还 不高兴').confidence).toBeLessThan(0.8)
+    expect(detectEmotion('今天拿到奖学金了，超级开心').confidence).toBeGreaterThanOrEqual(0.8)
+  })
 })

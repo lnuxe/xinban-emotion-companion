@@ -130,11 +130,22 @@ const LEXICON: { key: EmotionKey; words: string[] }[] = [
   { key: '愉悦', words: ['开心', '高兴', '太好了', '谢谢', '喜欢', '顺利', '拿到', '成功', '幸福', '值得'] },
 ]
 
-/** 本地情绪识别：关键词打分 + 否定前缀弱化，零成本、可离线、可测试 */
+/**
+ * 否定前缀的落点：被否定的情绪要「镜像」到对面，而不是简单减分��
+ * 例：「他还**不高兴**」——不处理会被判成愉悦，这是原站同类问题的根源。
+ */
+const NEGATED_TARGET: Partial<Record<EmotionKey, EmotionKey>> = {
+  愉悦: '低落',
+  低落: '愉悦',
+  焦虑: '平静',
+}
+
+/** 本地情绪识别：关键词打分 + 否定镜像，零成本、可离线、可测试 */
 export function detectEmotion(text: string): { key: EmotionKey; confidence: number } {
   const scores = new Map<EmotionKey, number>()
+  const bump = (key: EmotionKey, v: number) => scores.set(key, (scores.get(key) ?? 0) + v)
+
   for (const { key, words } of LEXICON) {
-    let s = 0
     for (const w of words) {
       let from = 0
       while (true) {
@@ -142,15 +153,18 @@ export function detectEmotion(text: string): { key: EmotionKey; confidence: numb
         if (i < 0) break
         const before = text.slice(Math.max(0, i - 3), i)
         const negated = /(不|没|别|无)$/.test(before)
-        s += negated ? 0.3 : 1
+        if (negated) bump(NEGATED_TARGET[key] ?? key, 0.6)
+        else bump(key, 1)
         from = i + w.length
       }
     }
-    if (s > 0) scores.set(key, s)
   }
+
   if (!scores.size) return { key: '平静', confidence: 0.4 }
   const sorted = [...scores.entries()].sort((a, b) => b[1] - a[1])
   const [key, top] = sorted[0]
   const total = sorted.reduce((acc, [, v]) => acc + v, 0)
-  return { key, confidence: Math.min(0.95, 0.45 + (top / total) * 0.5) }
+  // 置信度同时看「最高分」与「占比」：只命中一个弱信号（如被否定的词）不该拿到高置信
+  const confidence = Math.min(0.95, 0.3 + top * 0.2 + (top / total) * 0.35)
+  return { key, confidence }
 }

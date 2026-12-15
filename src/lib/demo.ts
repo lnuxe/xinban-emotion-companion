@@ -55,9 +55,13 @@ export function demoReply(
   }
 
   const body = entry.demo.replace('{reflect}', reflect)
+  // 语料本身通常已以开放问题收尾；再追加一句会变成「连问两个问题」，读起来像审讯
+  const alreadyAsks = /[？?]\s*$/.test(body.trim())
   return {
     emotion,
     source: entry.name,
-    content: [body, '', closer, '', '（本地演示模式 · 内容来自内置主题语料，未调用模型）'].join('\n'),
+    content: [body, alreadyAsks ? '' : '\n' + closer, '', '（本地演示模式 · 内容来自内置主题语料，未调用模型）']
+      .filter((s, i) => !(i === 1 && s === ''))
+      .join('\n'),
   }
 }
