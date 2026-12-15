@@ -6,6 +6,7 @@ import { matchTopic } from '@/data/topics'
 import { buildSystemPrompt } from './prompt'
 import { demoReply } from './demo'
 import { LLMError, streamChat, type ChatTurn } from './llm'
+import { isProxyEndpoint } from './providers'
 import { uid } from './utils'
 import { prefersReducedMotion } from './breath-audio'
 
@@ -267,10 +268,12 @@ export const useApp = create<AppState>((set, get) => ({
       return
     }
 
-    // 2) 没有接口地址 → 演示引擎
-    // 注意：这里刻意不再要求 apiKey。自建代理可以持有服务端密钥，
-    // 浏览器端留空才是正确用法（见 src/lib/llm.ts 的 authHeaders 注释）。
-    const useDemo = !settings.baseUrl
+    // 2) 没有可用凭据 → 演示引擎
+    // 注意：这里刻意不要求 apiKey。自建代理可以持有服务端密钥，浏览器端留空才是正确用法
+    // （见 src/lib/llm.ts 的 authHeaders 注释）。
+    // 但「默认填好了厂商地址、用户还没填 Key」这种情况请求必然 401：既白等一轮，
+    // 还会在控制台留下一条红色报错，看起来像站点坏了。所以只有地址是代理时才允许空 Key 直发。
+    const useDemo = !settings.baseUrl || (!settings.apiKey.trim() && !isProxyEndpoint(settings.baseUrl))
     if (useDemo) {
       await runDemo(sessionId, content, emotion, set, get)
       return

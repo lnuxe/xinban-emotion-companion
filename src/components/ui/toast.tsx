@@ -12,7 +12,8 @@ export function Toaster() {
   const toast = useApp((s) => s.toast)
   const Icon = toast ? ICONS[toast.tone] : CheckCircle2
   return (
-    <div className="pointer-events-none fixed bottom-6 left-1/2 z-[80] -translate-x-1/2">
+    // 小屏抬高：输入框 + 免责声明占住底部约 6.5rem，toast 压在它们上面就不遮字
+    <div className="pointer-events-none fixed bottom-[max(6.5rem,calc(env(safe-area-inset-bottom)+6.5rem))] left-1/2 z-[80] -translate-x-1/2 sm:bottom-6">
       <AnimatePresence>
         {toast ? (
           <motion.div

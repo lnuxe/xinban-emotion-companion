@@ -31,7 +31,7 @@ export function DialogContent({
       >
         {children}
         <DialogPrimitive.Close
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-ink-400 transition hover:bg-ink-100 hover:text-ink-700 dark:hover:bg-white/10 dark:hover:text-white"
+          className="absolute right-2 top-[max(0.5rem,env(safe-area-inset-top))] grid h-10 w-10 place-items-center rounded-lg text-ink-400 transition hover:bg-ink-100 hover:text-ink-700 dark:hover:bg-white/10 dark:hover:text-white"
           aria-label="关闭"
         >
           <X className="h-4 w-4" />
