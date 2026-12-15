@@ -17,6 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:worker": "node --test proxy/cloudflare-worker/worker.selftest.mjs",
+    "proxy": "node proxy/local/server.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

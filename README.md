@@ -174,23 +174,38 @@ vite.config.ts 里 base 设为 './'，因此项目站点（/repo-name/）与自�
 | OpenAI | ✅ 回显 Origin | — |
 | 智谱 GLM | ❌ 无 CORS 头 | glm-4.5-flash 免费，但需要一层代理 |
 
-智谱等平台请部署 [proxy/cloudflare-worker](proxy/cloudflare-worker) 的 Worker，把 Worker 地址填进「接口地址」：
+**这不是密钥问题**：预检阶段就被浏览器拦下，页面只会报「连不上接口地址」。两个办法，按使用场景选：
+
+**A. 本机用（30 秒，零账号）** —— 仓库自带一个只做 CORS 中转的小服务：
+
+```bash
+pnpm proxy                                   # 页面里填 Key
+# 或让 Key 只留在服务端（页面留空）：
+UPSTREAM_KEY=<你的key> pnpm proxy
+```
+
+页面「接口地址」填 `http://localhost:8787/v1`（`pnpm proxy` 默认端口 8787，被占用时用 `PORT=8791 pnpm proxy`）。
+它只监听 127.0.0.1、只代理白名单上游、按 IP 限流、不落盘、不记录 Authorization。
+
+**B. 给线上站点用** —— 部署 [proxy/cloudflare-worker](proxy/cloudflare-worker)，把 Worker 地址填进「接口地址」：
 
 ```bash
 cd proxy/cloudflare-worker
 npx wrangler deploy
-# 让密钥只存在服务端（推荐公开部署时用）
+# 让密钥只存在服务端（公开部署必须这样，否则任何访客都能从页面里拿走 Key）
 npx wrangler secret put UPSTREAM_KEY
 npx wrangler deploy          # 设完 secret 必须重新 deploy
 curl -s https://<worker>/health | jq   # 确认 mode=server-key
 ```
+
+> 静态站点无法安全持有密钥：打包进去的 Key 打开 DevTools 就能复制。所以「线上免填 Key」只有 B 这条路。
 
 ### 密钥放在哪：三种模式
 
 | 模式 | Key 落点 | 页面里怎么填 | 适合 |
 | --- | --- | --- | --- |
 | 直连 BYOK | 浏览器 localStorage / sessionStorage | 填厂商地址 + Key | 个人设备，自己用自己的额度 |
-| 代理透传 BYOK | 浏览器，Worker 只做 CORS 中转 | 填 Worker 地址 + Key | 团队共用一个入口，每人自带 Key |
+| 代理透传 BYOK | 浏览器，代理只做 CORS 中转 | 填代理地址 + Key | 团队共用一个入口，每人自带 Key |
 | **代理持 Key** | 只在 Worker 的 `UPSTREAM_KEY` | 填 Worker 地址，**Key 留空** | 公开站点给访客用，前端永不接触密钥 |
 
 「代理拿不到 Key」几乎都落在这三种错配上，按顺序自查：

@@ -88,8 +88,8 @@ export async function streamChat({ settings, messages, signal, onDelta }: Stream
     if ((e as Error).name === 'AbortError') throw e
     throw new LLMError(
       'NETWORK',
-      '连不上接口地址（通常是浏览器 CORS 限制或网络不通）',
-      '换用支持 CORS 的平台（硅基流动 / DeepSeek / OpenAI），或在 proxy/cloudflare-worker 部署一层代理。',
+      '连不上接口地址：多半是浏览器跨域（CORS）被拦，不是密钥的问题',
+      '国内多数厂商（含智谱 open.bigmodel.cn）不返回 CORS 头，浏览器直连必失败。两个办法：① 本机跑 pnpm proxy，接口地址填 http://localhost:8787/v1；② 部署 proxy/cloudflare-worker 后填它的地址。都能让密钥不经过浏览器。',
     )
   }
 
