@@ -161,7 +161,7 @@ export function HelpView() {
           <Icon name="phone" className="h-3.5 w-3.5 text-ink-400" />
           <h2 className="text-[13px] font-semibold text-ink-700 dark:text-ink-200">现在就能打的电话</h2>
         </div>
-        <p className="mt-2 rounded-xl border border-rose-500/25 bg-rose-500/8 px-3 py-2 text-[12px] leading-relaxed text-rose-700 dark:text-rose-300">
+        <p className="mt-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12px] leading-relaxed text-rose-800 dark:text-rose-200">
           {EMERGENCY_NOTE}
         </p>
         <ul className="mt-2.5 grid gap-2 sm:grid-cols-2">
