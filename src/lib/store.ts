@@ -7,6 +7,7 @@ import { buildSystemPrompt } from './prompt'
 import { demoReply } from './demo'
 import { LLMError, streamChat, type ChatTurn } from './llm'
 import { uid } from './utils'
+import { prefersReducedMotion } from './breath-audio'
 
 const SETTINGS_KEY = 'xinban.settings.v2'
 const SECRET_KEY = 'xinban.secret.v2'
@@ -22,6 +23,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
   safetyMode: 'strict',
   demoFallback: true,
+  // 提示音的默认值跟着系统的「减少动效」偏好走：偏好是默认值，不是禁令，
+  // 用户仍可在呼吸对话框里手动打开（loadSettings 会用这里的默认值补齐旧存档）
+  breathSound: !prefersReducedMotion(),
 }
 
 function loadSettings(): AppSettings {

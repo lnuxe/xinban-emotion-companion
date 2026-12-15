@@ -61,4 +61,6 @@ export interface AppSettings {
   /** 危机识别策略：strict = 关键词 + 语义双保险；relaxed = 仅高置信度触发 */
   safetyMode: 'strict' | 'relaxed'
   demoFallback: boolean
+  /** 呼吸练习提示音开关；系统要求减少动效时默认为关，用户手动打开后照常发声 */
+  breathSound: boolean
 }
