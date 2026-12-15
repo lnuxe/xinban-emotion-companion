@@ -13,6 +13,19 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Toaster } from '@/components/ui/toast'
 import { Button } from '@/components/ui/button'
 import { useApp } from '@/lib/store'
+import { isProxyEndpoint } from '@/lib/providers'
+import { ConcernsView } from '@/components/views/ConcernsView'
+import { AssessView } from '@/components/views/AssessView'
+import { ToolkitView } from '@/components/views/ToolkitView'
+import { HelpView } from '@/components/views/HelpView'
+
+const VIEW_TITLE: Record<string, string> = {
+  chat: '',
+  concerns: '困境地图',
+  assess: '自评量表',
+  tools: '练习工具',
+  help: '求助路径',
+}
 
 export default function App() {
   const ready = useApp((s) => s.ready)
@@ -27,6 +40,7 @@ export default function App() {
   const sessions_ = sessions.find((s) => s.id === currentId)
   const streaming = useApp((s) => s.streaming)
   const statusText = useApp((s) => s.statusText)
+  const view = useApp((s) => s.view)
 
   useEffect(() => {
     void hydrate()
@@ -60,7 +74,8 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [newSession, setUi])
 
-  const configured = Boolean(settings.apiKey)
+  // 三态：直连 BYOK（有 Key）/ 代理持 Key（地址是代理，Key 可空）/ 演示
+  const configured = Boolean(settings.baseUrl) && (Boolean(settings.apiKey) || isProxyEndpoint(settings.baseUrl))
 
   return (
     <TooltipProvider delayDuration={300}>
@@ -84,7 +99,7 @@ export default function App() {
 
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13px] font-semibold text-ink-700 dark:text-ink-100">
-                {sessions_?.title ?? '新的对话'}
+                {view === 'chat' ? (sessions_?.title ?? '新的对话') : VIEW_TITLE[view]}
               </p>
               <div className="mt-0.5 flex items-center gap-1.5">
                 <span
@@ -142,13 +157,26 @@ export default function App() {
             </div>
           </header>
 
-          {ready ? <MessageList onPick={send} /> : <div className="flex-1" />}
-          <Composer onSend={send} />
+          {view === 'chat' ? (
+            <>
+              {ready ? <MessageList onPick={send} /> : <div className="flex-1" />}
+              <Composer onSend={send} />
+            </>
+          ) : (
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              {view === 'concerns' ? <ConcernsView /> : null}
+              {view === 'assess' ? <AssessView /> : null}
+              {view === 'tools' ? <ToolkitView /> : null}
+              {view === 'help' ? <HelpView /> : null}
+            </div>
+          )}
         </main>
 
-        <div className="hidden w-[304px] shrink-0 border-l border-[rgb(var(--border))] bg-[rgb(var(--surface))]/45 backdrop-blur-xl xl:block">
-          <MoodRail />
-        </div>
+        {view === 'chat' ? (
+          <div className="hidden w-[304px] shrink-0 border-l border-[rgb(var(--border))] bg-[rgb(var(--surface))]/45 backdrop-blur-xl xl:block">
+            <MoodRail />
+          </div>
+        ) : null}
       </div>
 
       <Dialog open={sidebarOpen} onOpenChange={(v) => setUi({ sidebarOpen: v })}>

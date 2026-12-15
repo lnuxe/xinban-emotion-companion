@@ -1,13 +1,20 @@
 import { motion } from 'motion/react'
 import { ArrowUpRight, Heart, Sparkles } from 'lucide-react'
-import { QUICK_TOPICS } from '@/data/topics'
+import { findConcern } from '@/data/concerns'
 import { SUGGESTED_REPLIES } from '@/lib/prompt'
 import { useApp } from '@/lib/store'
+import { isProxyEndpoint } from '@/lib/providers'
+import { Icon } from '@/components/ui/icon'
+
+/** 大学生最高频的六种困境，点一下就能开口 */
+const QUICK = ['exam-anxiety', 'roommate', 'loneliness', 'insomnia', 'career', 'depression']
+  .map((id) => findConcern(id))
+  .filter((c): c is NonNullable<typeof c> => Boolean(c))
 
 export function Welcome({ onPick }: { onPick: (text: string) => void }) {
   const settings = useApp((s) => s.settings)
   const setUi = useApp((s) => s.setUi)
-  const configured = Boolean(settings.apiKey)
+  const configured = Boolean(settings.baseUrl) && (Boolean(settings.apiKey) || isProxyEndpoint(settings.baseUrl))
 
   return (
     <div className="mx-auto w-full max-w-2xl px-1 pb-6 pt-6 sm:pt-10">
@@ -47,19 +54,21 @@ export function Welcome({ onPick }: { onPick: (text: string) => void }) {
         transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
         className="mt-8"
       >
-        <p className="mb-2.5 px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-400">也许你想聊</p>
+        <p className="mb-2.5 px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-400">
+          此刻最贴近你的是
+        </p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {QUICK_TOPICS.map((t, i) => (
+          {QUICK.map((c, i) => (
             <motion.button
-              key={t.label}
+              key={c.id}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.12 + i * 0.04 }}
-              onClick={() => onPick(t.text)}
+              onClick={() => onPick(c.opener)}
               className="group flex items-center gap-2 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--surface))]/80 px-3 py-2.5 text-left text-[12.5px] font-medium text-ink-600 backdrop-blur transition hover:-translate-y-0.5 hover:border-brand-300 hover:text-brand-700 hover:shadow-lg hover:shadow-brand-500/10 dark:text-ink-200 dark:hover:text-brand-200"
             >
-              <span className="text-[15px] leading-none">{t.icon}</span>
-              <span className="truncate">{t.label}</span>
+              <Icon name={c.icon} className="h-4 w-4 shrink-0 text-brand-500" />
+              <span className="truncate">{c.title}</span>
               <ArrowUpRight className="ml-auto h-3 w-3 shrink-0 opacity-0 transition group-hover:opacity-60" />
             </motion.button>
           ))}

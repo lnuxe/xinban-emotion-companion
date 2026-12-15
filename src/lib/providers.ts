@@ -58,6 +58,13 @@ export const PROVIDERS: ProviderPreset[] = [
     applyLabel: 'Kimi 控制台',
   },
   {
+    id: 'worker',
+    label: '自建代理（Cloudflare Worker）',
+    baseUrl: 'https://xinban-proxy.你的账号.workers.dev/siliconflow/v1',
+    model: 'Qwen/Qwen3-8B',
+    hint: '部署 proxy/cloudflare-worker 后填这里。若 Worker 里配置了 UPSTREAM_KEY，上面的 API Key 可以留空——密钥只在服务端，浏览器不持有。',
+  },
+  {
     id: 'custom',
     label: '自定义（OpenAI 兼容）',
     baseUrl: '',
@@ -73,6 +80,8 @@ export function detectProvider(baseUrl: string): string {
   if (baseUrl.includes('deepseek')) return 'deepseek'
   if (baseUrl.includes('openai.com')) return 'openai'
   if (baseUrl.includes('moonshot')) return 'moonshot'
+  if (baseUrl.includes('workers.dev') || baseUrl.includes('/siliconflow/') || baseUrl.includes('/zhipu/'))
+    return 'worker'
   return 'custom'
 }
 
@@ -81,4 +90,9 @@ export const DEV_PROXY_MAP: Record<string, string> = {
   'https://open.bigmodel.cn/api/paas/v4': '/llm/zhipu/api/paas/v4',
   'https://api.siliconflow.cn/v1': '/llm/siliconflow/v1',
   'https://api.deepseek.com': '/llm/deepseek',
+}
+
+/** 这些地址不需要 API Key：自建代理可以在服务端持有密钥 */
+export function isProxyEndpoint(baseUrl: string) {
+  return /workers\.dev|localhost|127\.0\.0\.1|\/(siliconflow|zhipu|deepseek|openai|moonshot)\//.test(baseUrl)
 }

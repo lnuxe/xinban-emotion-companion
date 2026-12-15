@@ -7,6 +7,7 @@ alwaysApply: true
 本仓库的一切规范以根目录 `AGENTS.md` 为准，回复格式以
 `.cursor/skills/xinban-companion-reply/SKILL.md` 为准。
 
-- 改安全相关代码前先读 AGENTS.md §1 红线与 §5 最低要求。
-- 改提示词或语料前先读 Skill 的四段式与禁区。
-- 引用文献时更新 `docs/REFERENCES.md` 与 README。
+- 改安全相关代码前先读 AGENTS.md §1 红线（含 §8 量表红线、§9 求助路径可达）与 §5 最低要求。
+- 改提示词或语料前先读 Skill 的四段式与禁区；改困境地图 / 量表 / 工具文案前先读 Skill 第五节的技术话术。
+- 新增心理教育结论必须能在 `docs/REFERENCES.md` 找到依据；引用文献时同步更新该文件与 README。
+- 五个视图（对话 / 困境地图 / 自评量表 / 练习工具 / 求助路径）都要在两个视口下过一遍，见 AGENTS.md §8。

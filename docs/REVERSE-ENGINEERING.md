@@ -3,6 +3,10 @@
 > 目标：https://xinban-emotion-companion.app.workbuddy.host/?sharecode=HLPLIAA5GF
 > 目的：搞清楚它「是什么、怎么跑、哪里不可靠」，然后做一个更稳固、更好看的独立实现。
 > 方法：静态资源抓取 → 接口契约提取 → 行为探测（9 组输入）→ 缺陷归纳 → 重写。
+>
+> 代理层的专项逆向（「模型 Key 代理到底怎么实现、能不能拿到」）单独写在
+> [PROXY-REVERSE.md](PROXY-REVERSE.md)；本项目自己的密钥生命周期审计写在
+> [KEY-FLOW-AUDIT.md](KEY-FLOW-AUDIT.md)。三份文档合起来才是完整的「它怎么跑」与「我们怎么跑」。
 
 ## 1. 结构总览
 

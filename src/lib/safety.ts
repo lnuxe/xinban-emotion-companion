@@ -131,7 +131,7 @@ const LEXICON: { key: EmotionKey; words: string[] }[] = [
 ]
 
 /**
- * 否定前缀的落点：被否定的情绪要「镜像」到对面，而不是简单减分��
+ * 否定前缀的落点：被否定的情绪要「镜像」到对面，而不是简单减分。
  * 例：「他还**不高兴**」——不处理会被判成愉悦，这是原站同类问题的根源。
  */
 const NEGATED_TARGET: Partial<Record<EmotionKey, EmotionKey>> = {

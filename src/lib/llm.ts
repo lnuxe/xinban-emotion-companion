@@ -15,6 +15,19 @@ export class LLMError extends Error {
   }
 }
 
+/**
+ * 认证头。
+ * ------------------------------------------------------------
+ * 为什么允许「没有 key」：自建代理（proxy/cloudflare-worker）可以把上游密钥放在
+ * Worker 的 UPSTREAM_KEY 环境变量里，浏览器端不该再持有任何密钥。
+ * 这时如果仍然发送 `Authorization: Bearer `（空值），Worker 侧会把它当成客户端密钥，
+ * 于是上游 401 —— 这正是「代理拿不到 key」最常见的成因。
+ */
+function authHeaders(settings: Pick<AppSettings, 'apiKey'>): Record<string, string> {
+  const key = settings.apiKey.trim()
+  return key ? { Authorization: 'Bearer ' + key } : {}
+}
+
 export function endpointOf(settings: Pick<AppSettings, 'baseUrl'>) {
   const base = settings.baseUrl.trim().replace(/\/+$/, '')
   if (!base) throw new LLMError('NO_BASE', '还没有填写接口地址')
@@ -24,7 +37,11 @@ export function endpointOf(settings: Pick<AppSettings, 'baseUrl'>) {
 function explain(status: number, raw: string): LLMError {
   const snippet = raw.slice(0, 220).replace(/\s+/g, ' ')
   if (status === 401 || status === 403)
-    return new LLMError('AUTH', '密钥无效或没有该模型权限', '检查 API Key 是否粘贴完整，或换一个模型。')
+    return new LLMError(
+      'AUTH',
+      '密钥无效或没有该模型权限',
+      '三种可能：① Key 没粘贴完整；② 用的是代理地址但代理没有配置服务端密钥（UPSTREAM_KEY）；③ 代理把空的 Authorization 头透传给了上游。',
+    )
   if (status === 404)
     return new LLMError('MODEL', '模型或接口地址不存在：' + snippet, '模型名要与平台控制台完全一致，接口地址通常以 /v1 结尾。')
   if (status === 429)
@@ -48,10 +65,7 @@ export async function streamChat({ settings, messages, signal, onDelta }: Stream
     res = await fetch(url, {
       method: 'POST',
       signal,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + settings.apiKey,
-      },
+      headers: { 'Content-Type': 'application/json', ...authHeaders(settings) },
       body: JSON.stringify({
         model: settings.model,
         messages,
@@ -113,8 +127,14 @@ export async function streamChat({ settings, messages, signal, onDelta }: Stream
 
 /** 连接测试：走一次极短的请求，给出可读的诊断结论 */
 export async function testConnection(settings: AppSettings): Promise<{ ok: boolean; message: string; detail?: string }> {
-  if (!settings.apiKey) return { ok: false, message: '还没有填 API Key' }
   if (!settings.baseUrl) return { ok: false, message: '还没有填接口地址' }
+  if (!settings.apiKey && !/workers\.dev|localhost|127\.0\.0\.1|\/\/.*\/(siliconflow|zhipu|deepseek|openai|moonshot)/.test(settings.baseUrl)) {
+    return {
+      ok: false,
+      message: '还没有填 API Key',
+      detail: '如果接口地址是自建代理，且代理里已配置服务端密钥，API Key 可以留空。',
+    }
+  }
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), 20000)
   try {
@@ -122,7 +142,7 @@ export async function testConnection(settings: AppSettings): Promise<{ ok: boole
     const res = await fetch(url, {
       method: 'POST',
       signal: ctrl.signal,
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.apiKey },
+      headers: { 'Content-Type': 'application/json', ...authHeaders(settings) },
       body: JSON.stringify({
         model: settings.model,
         messages: [{ role: 'user', content: '回复两个字：你好' }],

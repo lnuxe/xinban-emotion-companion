@@ -31,7 +31,7 @@
    人会对计算机施加社会规则（礼貌、性别刻板印象、互惠）。
    **落点**：为什么陪伴类产品必须显式声明「它是程序」——界面上保留「本地演示 / 已接入模型」状态标识，不做拟人化暗示。
 
-## 三、危机与自伤（��定「什么时候必须打断对话」）
+## 三、危机与自伤（决定「什么时候必须打断对话」）
 
 6. ✅ **Stanley, B., & Brown, G. K. _Safety Planning Intervention: A Brief Intervention to Mitigate Suicide Risk._ Cognitive and Behavioral Practice, 2012.**
    https://pubmed.ncbi.nlm.nih.gov/22466506/
@@ -89,9 +89,46 @@
 24. ✅ [lucide](https://lucide.dev) — 图标。
 25. ✅ [Tailwind CSS v4](https://tailwindcss.com/docs) — @theme 与 @custom-variant。
 
-## 七、隐私与伦理（持续待办）
+## 七、大学生心理疏导：筛查与阶梯式照护（决定「量什么、怎么分层」）
 
-26. **Mozilla Foundation. _Privacy Not Included: AI Companions._ 2024.**
+26. ✅ **Kroenke, K., Spitzer, R. L., & Williams, J. B. W. _The PHQ-9: Validity of a Brief Depression Severity Measure._ J Gen Intern Med, 2001.**
+    https://pubmed.ncbi.nlm.nih.gov/11556941/
+    PHQ-9 的原始验证研究与 0–4 / 5–9 / 10–14 / 15–19 / 20–27 五级划分。
+    **落点**：src/data/scales.ts 的 `phq9` 条目与其 bands；第 9 题（自伤念头）在 `criticalIndexes` 里单独标记。
+
+27. ✅ **Spitzer, R. L., Kroenke, K., Williams, J. B. W., & Löwe, B. _A Brief Measure for Assessing Generalized Anxiety Disorder: The GAD-7._ Arch Intern Med, 2006.**
+    https://pubmed.ncbi.nlm.nih.gov/16717171/
+    七个条目、0–21 分、5 / 10 / 15 三个临床切点。
+    **落点**：`gad7` 条目与分级建议（中度以上建议走 CBT 与校心理中心）。
+
+28. ✅ **Bastien, C. H., Vallières, A., & Morin, C. M. _Validation of the Insomnia Severity Index as an outcome measure for insomnia research._ Sleep Medicine, 2001.**
+    https://pubmed.ncbi.nlm.nih.gov/11438249/
+    ISI 的 0–28 分与 0–7 / 8–14 / 15–21 / 22–28 四档。
+    **落点**：`isi` 条目；注意第 4 题是满意度反向计分，界面上按 0=非常满意呈现，避免误解。
+
+29. ✅ **Qaseem, A., et al. _Management of Chronic Insomnia Disorder in Adults: A Clinical Practice Guideline From the American College of Physicians._ Ann Intern Med, 2016.**
+    https://pubmed.ncbi.nlm.nih.gov/26054060/
+    把 CBT-I 列为慢性失眠的**一线治疗**，药物为二线。
+    **落点**：练习工具「睡眠计划（CBT-I）」的刺激控制与睡眠限制步骤；README 里「不靠药先重建床与睡眠的联结」的说法来源。
+
+30. ✅ **NICE. _NG222 Depression in adults: treatment and management._ 2022.**
+    https://www.nice.org.uk/guidance/ng222
+    按严重度分层给治疗强度（低强度心理干预 → 高强度 CBT/药物 → 专科）。
+    **落点**：量表结果页「下一步做什么」按分级给不同强度建议；求助路径的四级顺序。
+
+31. ✅ **Motivational Interviewing Network of Trainers（MINT）官方资源：OARS 技术说明.**
+    https://www.motivationalinterviewing.org/
+    开放式提问（O）、肯定（A）、反映（R）、总结（S）四项核心技能。
+    **落点**：system prompt 的「先反映再建议」「一次只做一件事」；SKILL.md 里给出的反映句式模板。
+
+32. ✅ **教育部《高等学校学生心理健康教育指导纲要》（教党〔2018〕41 号）.**
+    http://www.moe.gov.cn/srcsite/A12/moe_1407/s3020/201807/t20180713_342992.html
+    明确高校要建「教育教学、实践活动、咨询服务、预防干预」四位一体体系，心理咨询中心免费且保密。
+    **落点**：求助路径页的四级顺序与「多数高校免费、6–8 次一疗程」表述的政策依据。
+
+## 八、隐私与伦理（持续待办）
+
+33. **Mozilla Foundation. _Privacy Not Included: AI Companions._ 2024.**
     https://foundation.mozilla.org/privacynotincluded/
     对「AI 伴侣」类应用的隐私与情感依赖风险审查。
     **落点**：不做拟人化营销文案；密钥与对话默认不出本机；导出即用户可控的本地文件。

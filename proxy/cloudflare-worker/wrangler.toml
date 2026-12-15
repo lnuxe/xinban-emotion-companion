@@ -2,7 +2,13 @@ name = "xinban-proxy"
 main = "worker.js"
 compatibility_date = "2026-01-01"
 
-# 公开部署时建议把密钥放这里（wrangler secret put UPSTREAM_KEY），
-# 这样浏览器端就不用携带密钥。
+# 密钥不要写在文件里（会进 git）。用：
+#   npx wrangler secret put UPSTREAM_KEY
+# 设置完必须重新 deploy 才会生效：
+#   npx wrangler deploy
+#
+# 可选限流（默认 30 次/分钟/IP）：
+#   npx wrangler secret put RATE_LIMIT_PER_MIN
+
 # [vars]
-# UPSTREAM_KEY = ""
+# 这里只放非敏感配置，例如上游白名单（当前白名单在 worker.js 里）

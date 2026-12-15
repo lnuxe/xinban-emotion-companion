@@ -1,7 +1,7 @@
 {
-  "name": "心伴 · 情绪陪伴 Agent",
+  "name": "心伴 · 浙江农林大学心理疏导",
   "short_name": "心伴",
-  "description": "不评判，只倾听。开源的情绪陪伴对话界面。",
+  "description": "困境地图 + 自评量表 + 自助练习 + 校园求助路径，不诊断，只疏导。",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#faf8ff",

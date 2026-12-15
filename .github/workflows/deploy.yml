@@ -38,6 +38,10 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
+      # 代理自测：把「代理拿不到密钥」的四种成因固化成断言
+      - name: Proxy self-test
+        run: pnpm test:worker
+
       - name: Build
         run: pnpm build
 

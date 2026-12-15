@@ -1,5 +1,4 @@
 import type { ChatMessage, Session } from './types'
-import { EMOTIONS } from '@/data/emotions'
 
 /** 导出为可读的 Markdown：方便贴进日记、交给咨询师或自己复盘 */
 export function toMarkdown(session: Session, messages: ChatMessage[]) {
@@ -15,7 +14,7 @@ export function toMarkdown(session: Session, messages: ChatMessage[]) {
   ]
   const body = messages.map((m) => {
     if (m.role === 'user') {
-      const tag = m.emotion ? '（情绪：' + EMOTIONS[m.emotion].emoji + ' ' + m.emotion + '）' : ''
+      const tag = m.emotion ? '（情绪：' + m.emotion + '）' : ''
       return '### 我 ' + tag + '\n\n' + m.content + '\n'
     }
     const flags = [

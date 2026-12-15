@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { motion } from 'motion/react'
 import { Activity, Flame, Wind } from 'lucide-react'
 import { useApp } from '@/lib/store'
+import { Icon } from '@/components/ui/icon'
 import { EMOTIONS, EMOTION_ORDER } from '@/data/emotions'
 import { SELF_HELP } from '@/data/resources'
 import { dayKey } from '@/lib/utils'
@@ -45,7 +46,7 @@ export function MoodRail() {
           此刻的情绪
         </div>
         <div className="mt-2.5 flex items-center gap-2.5">
-          <span className="text-[26px] leading-none">{latestMeta.emoji}</span>
+          <Icon name={latestMeta.icon} className="h-6 w-6 text-ink-500 dark:text-ink-300" />
           <div>
             <p className="text-[16px] font-semibold leading-none text-ink-800 dark:text-white">{latestMeta.key}</p>
             <p className="mt-1 text-[11px] text-ink-400">今天已倾诉 {stats.todayCount} 次</p>
@@ -102,7 +103,8 @@ export function MoodRail() {
                 key={d.key}
                 className={'rounded-full px-2 py-0.5 text-[11px] font-medium ' + EMOTIONS[d.key].className}
               >
-                {EMOTIONS[d.key].emoji} {d.key} ×{d.count}
+                <Icon name={EMOTIONS[d.key].icon} className="mr-0.5 inline h-3 w-3 align-[-2px]" />
+                {d.key} ×{d.count}
               </span>
             ))}
           </div>

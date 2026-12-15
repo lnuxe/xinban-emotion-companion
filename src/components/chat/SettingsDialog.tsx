@@ -6,7 +6,7 @@ import { FieldRow, Input } from '@/components/ui/field'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { useApp } from '@/lib/store'
-import { PROVIDERS, detectProvider } from '@/lib/providers'
+import { PROVIDERS, detectProvider, isProxyEndpoint } from '@/lib/providers'
 import { testConnection } from '@/lib/llm'
 import { cn } from '@/lib/utils'
 
@@ -44,7 +44,13 @@ export function SettingsDialog() {
   const save = () => {
     setSettings(draft)
     setUi({ settingsOpen: false })
-    notify(draft.apiKey ? '已保存，下一次回复就会走真实模型' : '已保存（当前仍为演示模式）')
+    notify(
+      draft.apiKey
+        ? '已保存，下一次回复就会走真实模型'
+        : isProxyEndpoint(draft.baseUrl)
+          ? '已保存，将走代理（密钥由代理持有）'
+          : '已保存（当前仍为演示模式）',
+    )
   }
 
   return (
@@ -80,7 +86,7 @@ export function SettingsDialog() {
           </FieldRow>
 
           <FieldRow
-            label="API Key"
+            label={isProxyEndpoint(draft.baseUrl) ? 'API Key（走代理可留空）' : 'API Key'}
             hint={
               provider.applyUrl ? (
                 <a
@@ -102,6 +108,12 @@ export function SettingsDialog() {
               value={draft.apiKey}
               onChange={(e) => setDraft({ ...draft, apiKey: e.target.value.trim() })}
             />
+            {isProxyEndpoint(draft.baseUrl) ? (
+              <p className="mt-1.5 text-[11px] leading-relaxed text-ink-400">
+                这个地址是自建代理。代理里配置了 UPSTREAM_KEY 时这里留空即可——浏览器不持有任何密钥；
+                留空却报 401，说明代理没读到密钥（重新 deploy 或检查变量名）。
+              </p>
+            ) : null}
           </FieldRow>
 
           <div className="grid gap-4 sm:grid-cols-2">

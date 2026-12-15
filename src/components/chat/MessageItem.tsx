@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn, copyText } from '@/lib/utils'
 import { useApp } from '@/lib/store'
+import { Icon } from '@/components/ui/icon'
 
 export function MessageItem({ message, isLast }: { message: ChatMessage; isLast: boolean }) {
   const [copied, setCopied] = useState(false)
@@ -79,7 +80,7 @@ export function MessageItem({ message, isLast }: { message: ChatMessage; isLast:
         <div className={cn('flex flex-wrap items-center gap-1.5 px-0.5', isUser && 'justify-end')}>
           {emotion ? (
             <Badge className={emotion.className}>
-              <span>{emotion.emoji}</span>
+              <Icon name={emotion.icon} className="h-3 w-3" />
               {emotion.key}
             </Badge>
           ) : null}

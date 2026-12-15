@@ -1,6 +1,6 @@
-# 心伴 · 情绪陪伴 Agent
+# 心伴 · 大学生心理疏导陪伴
 
-> 一个把「不评判，只倾听」做进产品的开源情绪陪伴对话界面。
+> 面向中国大学生的**心理疏导**网页：困境地图 + 自评量表 + 自助练习 + 校园求助路径 + 陪伴式对话。
 > 逆向自 [xinban-emotion-companion](https://xinban-emotion-companion.app.workbuddy.host/?sharecode=HLPLIAA5GF)，重写为 **React 19 + TypeScript + Tailwind v4 + Radix/shadcn 风格组件**的纯静态应用，可直接托管在 GitHub Pages。
 
 [![Deploy](https://github.com/lnuxe/xinban-emotion-companion/actions/workflows/deploy.yml/badge.svg)](https://github.com/lnuxe/xinban-emotion-companion/actions/workflows/deploy.yml)
@@ -11,11 +11,14 @@
 
 无需密钥也能用（内置本地演示引擎）；填入任意 OpenAI 兼容平台的 Key 即变成真实的流式对话。
 
+**校园版**：求助路径、热线、预约流程按**浙江农林大学**校情整理（心理健康教育中心 · 0571-63741140 · 智慧浙农林 APP 预约），同时保留全国 12356 与杭州市心理援助热线。信息以学校官网为准，来源与整理时间写在该页底部。
+
 ---
 
 ## 目录
 
 - [为什么重写](#为什么重写)
+- [大学生心理疏导怎么做的](#大学生心理疏导怎么做的)
 - [功能](#功能)
 - [界面](#界面)
 - [技术栈与组件库选型](#技术栈与组件库选型)
@@ -42,7 +45,28 @@
 | 密钥先存 localStorage，再 POST 给服务端 /api/config 落盘 | 密钥进了别人服务器；/api/status 还会回显打码后的 key | 纯前端 BYOK，密钥只在本机；可选 sessionStorage（关标签页即失效） |
 | 单文件 200 行 CSS + DOM 拼接，移动端只是缩小 | 无法维护、无暗色、无无障碍 | 组件化 + 设计令牌 + 暗色 + prefers-reduced-motion + 键盘可达 |
 
+## 大学生心理疏导怎么做的
+
+原站只有「一个聊天框 + 12 条主题语料」，学生不知道自己属于哪种困境，也不知道什么时候该找真人。
+这一版把**心理疏导拆成五个可以独立走完的环节**，对话只是其中之一：
+
+| 环节 | 做什么 | 依据 |
+| --- | --- | --- |
+| 🧩 困境地图 | **27 种**大学生高频困境，按学业 / 人际 / 自我 / 节律 / 未来五类组织；每种给「常见的样子」「今天就能做的三件事」「什么时候该找专业帮助」，并可一键带入对话 | 发展性心理教育；WHO 与教育部关于高校心理健康教育「预防为主」的定位 |
+| 📋 自评量表 | PHQ-9 / GAD-7 / ISI 三个国际通用筛查量表，逐题作答、自动计分、分级解读；PHQ-9 第 9 题（自伤念头）单独弹热线 | Kroenke 2001、Spitzer 2006、Bastien 2001（见文献 27–29） |
+| 🛠 练习工具 | 8 个有证据的自助练习：思维记录（ABC）、行为激活、CBT-I 睡眠计划、暴露阶梯、支持网络图、边界话术、5-4-3-2-1 着陆、安全计划 | CBT / CBT-I / 动机式访谈 / Stanley & Brown 安全计划 |
+| 🛟 求助路径 | 校内四级路径（可信任的人 → 校心理中心 → 校医院/精神科 → 急诊）+「第一次咨询会经历什么」+ 10 条可拨号热线 | NICE NG222 分级建议；12356 全国统一心理援助热线 |
+| 💬 陪伴对话 | 反映式倾听 → 一点心理教育或 CBT 视角 → 开放式提问；危机信号强制走确定性安全分支 | ESConv 支持策略、MI 的 OARS、NG225 |
+
+三条贯穿全部环节的硬约束：**不诊断**（只做筛查与心理教育）、**不替代真人**（每条路径都指向可拨号的真人渠道）、**不假装保密**（量表结果只存本机，密钥不上传）。
+
 ## 功能
+
+**心理疏导**
+- 困境地图：27 项，可搜索式浏览、展开看表现 / 行动 / 求助阈值，一键「就这件事聊聊」
+- 自评量表：PHQ-9（9 题）/ GAD-7（7 题）/ ISI（7 题），分数分级 + 建议 + 复测记录（本机）
+- 练习工具：8 个工具的分步引导，可「和心伴练一遍」进入对话
+- 求助路径：校内四级流程 + 首次咨询说明 + 热线直达
 
 **对话**
 - 流式输出（SSE 逐 token）、停止生成、重新生成、复制、Markdown 渲染
@@ -79,6 +103,14 @@
 | 移动端 | 呼吸练习 |
 | --- | --- |
 | ![移动端](docs/assets/mobile.png) | ![呼吸](docs/assets/breathing.png) |
+
+| 困境地图（27 项） | 自评量表结果 |
+| --- | --- |
+| ![困境地图](docs/assets/concerns.png) | ![量表结果](docs/assets/assess.png) |
+
+| 练习工具包 | 求助路径 |
+| --- | --- |
+| ![练习工具](docs/assets/tools.png) | ![求助路径](docs/assets/help.png) |
 
 ## 技术栈与组件库选型
 
@@ -138,7 +170,46 @@ vite.config.ts 里 base 设为 './'，因此项目站点（/repo-name/）与自�
 ```bash
 cd proxy/cloudflare-worker
 npx wrangler deploy
+# 让密钥只存在服务端（推荐公开部署时用）
+npx wrangler secret put UPSTREAM_KEY
+npx wrangler deploy          # 设完 secret 必须重新 deploy
+curl -s https://<worker>/health | jq   # 确认 mode=server-key
 ```
+
+### 密钥放在哪：三种模式
+
+| 模式 | Key 落点 | 页面里怎么填 | 适合 |
+| --- | --- | --- | --- |
+| 直连 BYOK | 浏览器 localStorage / sessionStorage | 填厂商地址 + Key | 个人设备，自己用自己的额度 |
+| 代理透传 BYOK | 浏览器，Worker 只做 CORS 中转 | 填 Worker 地址 + Key | 团队共用一个入口，每人自带 Key |
+| **代理持 Key** | 只在 Worker 的 `UPSTREAM_KEY` | 填 Worker 地址，**Key 留空** | 公开站点给访客用，前端永不接触密钥 |
+
+「代理拿不到 Key」几乎都落在这三种错配上，按顺序自查：
+
+1. 页面里填的地址是不是**厂商**地址，而 Key 只配在了 Worker 里 → 两者必须配对；
+2. `curl <worker>/health` 的 `mode` 是 `byok` 说明 `wrangler secret put` 之后**没重新 deploy**，或变量名拼错；
+3. 前端留空时**不能**发 `Authorization: Bearer `（空值会被 Header 规范化成 `Bearer`，上游直接 401）——本项目已在 `src/lib/llm.ts` 的 `authHeaders()` 与 Worker 侧同时处理；
+4. 地址是 GitHub Pages 上的站点：`/llm/*` 这类相对代理**只在 `pnpm dev` 存在**，线上必须填完整的 Worker 地址。
+
+```bash
+pnpm test:worker   # 8 条断言，把上面四类错配变成可复现的用例
+```
+
+## 校园求助资源（浙江农林大学）
+
+`src/data/campus.ts` 收录了学校官网（2025-06 更新）可查到的联系方式，页面底部必须同时给出**来源链接**与**整理时间**：
+
+| 资源 | 信息 |
+| --- | --- |
+| 心理健康教育中心 | 学工部直属；东湖校区 208/209、衣锦校区实验大楼 202；行政办公室校卫生所二楼 214 |
+| 电话 | 0571-63741140（综合）· 0571-63742101 · 0571-63742103 |
+| 预约 | 「智慧浙农林」APP → 首页「心理咨询」→ 填表 → 提交 |
+| 邮箱 / 公众号 | xlzx@zafu.edu.cn · 浙农林大心灵绿洲 |
+| 校医合作 | 杭州市第七人民医院、临安区第五人民医院 |
+| 校医院 | 东湖 0571-63740236 / 0571-63743505；衣锦 0571-61062019 |
+| 精神专科 | 临安区第五人民医院 0571-63926149；杭州市第七人民医院 0571-85029595（24h 心理援助热线） |
+
+非本校读者改这一份文件即可换成自己学校的信息（页面结构不用动）。
 
 ## 安全设计
 
@@ -166,7 +237,14 @@ npx wrangler deploy
 - Li et al. *Systematic review and meta-analysis of AI-based conversational agents for promoting mental health and well-being* (npj Digital Medicine, 2023) — https://www.nature.com/articles/s41746-023-00979-5
 - Stanley & Brown *Safety Planning Intervention* (2012) — https://pubmed.ncbi.nlm.nih.gov/22466506/
 - WHO *Preventing suicide: a resource for media professionals* (2023) — https://www.who.int/publications/i/item/9789240076846
+- Kroenke, Spitzer & Williams *PHQ-9 抑郁筛查量表* (J Gen Intern Med, 2001) — https://pubmed.ncbi.nlm.nih.gov/11556941/
+- Spitzer et al. *GAD-7 广泛性焦虑量表* (Arch Intern Med, 2006) — https://pubmed.ncbi.nlm.nih.gov/16717171/
+- Bastien, Vallières & Morin *Insomnia Severity Index（ISI）* (Sleep Medicine, 2001) — https://pubmed.ncbi.nlm.nih.gov/11438249/
+- Qaseem et al. *Management of Chronic Insomnia Disorder in Adults: ACP Guideline*（CBT-I 为一线治疗，2016）— https://pubmed.ncbi.nlm.nih.gov/26054060/
+- NICE *NG222 Depression in adults: treatment and management* — https://www.nice.org.uk/guidance/ng222
 - NICE *NG225 Self-harm: assessment, management and preventing recurrence* — https://www.nice.org.uk/guidance/ng225
+- 教育部《高等学校学生心理健康教育指导纲要》（2018）— http://www.moe.gov.cn/srcsite/A12/moe_1407/s3020/201807/t20180713_342992.html
+- 动机式访谈官方资源（OARS 技术说明）— https://www.motivationalinterviewing.org/
 - 国家卫生健康委《关于应用「12356」全国统一心理援助热线电话号码的通知》 — https://www.gov.cn/zhengce/zhengceku/202412/content_6994470.htm
 - W3C *Web Content Accessibility Guidelines (WCAG) 2.2* — https://www.w3.org/TR/WCAG22/
 

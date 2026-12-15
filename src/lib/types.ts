@@ -31,7 +31,8 @@ export type EmotionKey =
 
 export interface EmotionMeta {
   key: EmotionKey
-  emoji: string
+  /** 图标 key，见 src/components/ui/icon.tsx 的 ICONS */
+  icon: string
   /** 0-100 的“负荷”刻度，用于趋势图 */
   load: number
   className: string

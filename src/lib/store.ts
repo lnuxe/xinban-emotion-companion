@@ -53,8 +53,12 @@ function persistSettings(s: AppSettings) {
   }
 }
 
+export type View = 'chat' | 'concerns' | 'assess' | 'tools' | 'help'
+
 interface AppState {
   ready: boolean
+  view: View
+  setView: (v: View) => void
   settings: AppSettings
   sessions: Session[]
   messages: ChatMessage[]
@@ -94,6 +98,8 @@ function titleFrom(text: string) {
 
 export const useApp = create<AppState>((set, get) => ({
   ready: false,
+  view: 'chat',
+  setView: (v) => set({ view: v, sidebarOpen: false }),
   settings: DEFAULT_SETTINGS,
   sessions: [],
   messages: [],
@@ -257,8 +263,10 @@ export const useApp = create<AppState>((set, get) => ({
       return
     }
 
-    // 2) 无密钥 → 演示引擎
-    const useDemo = !settings.apiKey || !settings.baseUrl
+    // 2) 没有接口地址 → 演示引擎
+    // 注意：这里刻意不再要求 apiKey。自建代理可以持有服务端密钥，
+    // 浏览器端留空才是正确用法（见 src/lib/llm.ts 的 authHeaders 注释）。
+    const useDemo = !settings.baseUrl
     if (useDemo) {
       await runDemo(sessionId, content, emotion, set, get)
       return

@@ -13,12 +13,25 @@ import {
   Moon,
   Sparkles,
   Download,
+  Compass,
+  ClipboardList,
+  Wrench,
+  MessagesSquare,
 } from 'lucide-react'
 import { useApp } from '@/lib/store'
 import { Button } from '@/components/ui/button'
+import { Icon } from '@/components/ui/icon'
 import { cn, timeLabel } from '@/lib/utils'
 import { EMOTIONS } from '@/data/emotions'
 import { downloadMarkdown, toMarkdown } from '@/lib/export'
+
+const NAV = [
+  { id: 'chat' as const, label: '对话', icon: MessagesSquare, hint: '' },
+  { id: 'concerns' as const, label: '困境地图', icon: Compass, hint: '27' },
+  { id: 'assess' as const, label: '自评量表', icon: ClipboardList, hint: '3' },
+  { id: 'tools' as const, label: '练习工具', icon: Wrench, hint: '8' },
+  { id: 'help' as const, label: '求助路径', icon: LifeBuoy, hint: '' },
+]
 
 function useThemeToggle() {
   const settings = useApp((s) => s.settings)
@@ -39,6 +52,8 @@ export function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
   const renameSession = useApp((s) => s.renameSession)
   const setUi = useApp((s) => s.setUi)
   const notify = useApp((s) => s.notify)
+  const view = useApp((s) => s.view)
+  const setView = useApp((s) => s.setView)
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
@@ -69,7 +84,7 @@ export function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
         </div>
         <div className="min-w-0">
           <p className="truncate text-[14px] font-semibold tracking-tight text-ink-800 dark:text-white">心伴</p>
-          <p className="truncate text-[11px] text-ink-400">情绪陪伴 Agent</p>
+          <p className="truncate text-[11px] text-ink-400">浙江农林大学 · 心理疏导</p>
         </div>
         <button
           onClick={toggle}
@@ -80,7 +95,41 @@ export function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
         </button>
       </div>
 
-      <Button variant="primary" size="md" className="w-full justify-start" onClick={() => newSession()}>
+      <nav className="space-y-0.5">
+        {NAV.map((n) => {
+          const active = view === n.id
+          return (
+            <button
+              key={n.id}
+              onClick={() => {
+                setView(n.id)
+                if (n.id === 'chat' && !currentId) void newSession()
+              }}
+              className={cn(
+                'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[12.5px] transition',
+                active
+                  ? 'bg-brand-500/12 font-medium text-brand-800 dark:bg-brand-500/18 dark:text-brand-100'
+                  : 'text-ink-600 hover:bg-ink-100/80 dark:text-ink-300 dark:hover:bg-white/6',
+              )}
+              aria-current={active ? 'page' : undefined}
+            >
+              <n.icon className="h-4 w-4 shrink-0" />
+              {n.label}
+              {n.hint ? <span className="ml-auto text-[9.5px] text-ink-400">{n.hint}</span> : null}
+            </button>
+          )
+        })}
+      </nav>
+
+      <Button
+        variant="primary"
+        size="md"
+        className="w-full justify-start"
+        onClick={() => {
+          setView('chat')
+          void newSession()
+        }}
+      >
         <MessageSquarePlus className="h-4 w-4" />
         新的对话
       </Button>
@@ -141,7 +190,9 @@ export function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
                               : 'text-ink-600 hover:bg-ink-100/80 dark:text-ink-300 dark:hover:bg-white/6',
                           )}
                         >
-                          <span className="shrink-0 text-[13px] leading-none">{emotion ? emotion.emoji : '💬'}</span>
+                          <span className="shrink-0 text-ink-400">
+              <Icon name={emotion ? emotion.icon : 'chat'} className="h-3.5 w-3.5" />
+            </span>
                           <span className="min-w-0 flex-1 truncate">{s.title}</span>
                           <span className="shrink-0 text-[10px] text-ink-400 opacity-0 group-hover:opacity-0">
                             {timeLabel(s.updatedAt)}

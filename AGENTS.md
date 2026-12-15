@@ -6,17 +6,24 @@
 
 ## 0. 项目一句话
 
-一个**零后端**、可静态托管的中文情绪陪伴对话界面：本地演示引擎保证无密钥可用，BYOK 接入任意 OpenAI 兼容模型，危机识别走确定性分支。
+一个**零后端**、可静态托管的**大学生心理疏导网页**：困境地图（27 项）+ 自评量表（PHQ-9 / GAD-7 / ISI）+ 自助练习（8 个）+ 校园求助路径 + 陪伴对话。本地演示引擎保证无密钥可用，BYOK 接入任意 OpenAI 兼容模型，危机识别走确定性分支。
+
+五个环节的定位是「心理教育 + 筛查 + 自助」，**不是诊疗**：所有环节都要指向真人渠道（校心理中心 / 校医院 / 12356）。
 
 ## 1. 不可协商的红线（改代码前先背下来）
 
 1. **危机安全分支不得被模型绕过。** `src/lib/safety.ts` 的 `assessRisk()` 返回 `forced: true` 时，必须直接输出 `crisisReply()`，**禁止**把这条消息交给模型改写、润色、二次总结。
 2. **不得删除免责声明。** 输入框下方、危机资源面板顶部、导出文件头三处必须同时存在。
 3. **不做诊断。** 代码、提示词、示例文本中不得出现「你患有 / 这是 XX 症 / 建议服用」等表述。
-4. **密钥不出本机。** 禁止新增任何把 `apiKey` 发送到自家服务器的逻辑；禁止新增埋点上报会话内容。
+4. **密钥不出本机（可显式例外）。** 默认 `apiKey` 只去用户自己填的接口地址，禁止新增把密钥上报到本项目自有服务器的逻辑，禁止埋点上报会话内容。唯一例外是用户**自己部署、自己填写地址**的代理（`proxy/cloudflare-worker`）：此时密钥要么由用户浏览器直传该代理（BYOK 透传），要么完全留在代理侧（`UPSTREAM_KEY`）——后者前端根本不持有密钥。
 5. **不承诺绝对保密。** 文案中不得出现「你说的一切只有我知道」这类承诺。
 6. **热线号码必须可拨号。** 新增热线需同时提供 `number`（展示）与 `tel`（纯数字，用于 `tel:` 链接）。
 7. **演示态必须可见。** `mode === 'demo'` 的消息要有徽标，不允许伪装成真实模型回复。
+8. **量表只能筛查，不能诊断。** `src/data/scales.ts` 的分数区间、分级名称与建议不得改成诊断性表述（禁止「你患有」「确诊」）；每个量表页必须常驻「非诊断」声明，PHQ-9 第 9 题（自伤念头）必须触发热线提示。
+9. **求助路径必须在每个环节可达。** 困境详情、量表结果、练习工具、对话页脚都必须能在两步内到达「求助路径 / 热线」。
+10. **学校专属信息必须可溯源。** `src/data/campus.ts` 里的地址、电话、预约流程只能来自学校 / 政府官网，必须同时给出 `sources` 链接与 `verifiedAt`；页面上必须写「以学校官网为准」，禁止凭印象填号码。
+11. **代理不得变成开放代理。** `proxy/cloudflare-worker` 只允许白名单上游、只转发必要头、不落盘、有限流；任何新增的上游必须在 `ALLOWED_HOSTS` 里显式登记。
+12. **心理教育不得编造研究结论。** 新增的机制解释（如「命名情绪降低杏仁核活动」）必须在 `docs/REFERENCES.md` 找到对应条目，否则改成不作因果断言的表述。
 
 违反以上任一条的 PR 不合并，即使 UI 更好看。
 
@@ -29,10 +36,10 @@
 | 样式 | Tailwind CSS v4（`@theme` 设计令牌） | **禁止**新增 `.css` 文件承载业务样式；一律用 `@theme` 令牌 + 工具类 |
 | 基础组件 | Radix Primitives（`radix-ui` 单包） | 只允许在 `src/components/ui/` 内直接 import |
 | 动画 | `motion` | 必须尊重 `prefers-reduced-motion`（全局已处理，不要用 inline style 绕过） |
-| 图标 | `lucide-react` | 品牌图标（GitHub 等）用内联 SVG，不引入 icon 字体 |
+| 图标 | `lucide-react` | 一律用组件渲染（`src/lib/icon-registry.ts` 注册表 + `src/components/ui/icon.tsx`）；**禁止**用 emoji 字符当图标，data 层只存字符串 key；品牌图标（GitHub 等）用内联 SVG |
 | 状态 | `zustand`（单 store） | 只允许一个 `useApp`；组件通过 selector 订阅，禁止整树订阅 |
 | 持久化 | Dexie（IndexedDB） | 表结构变更必须写 `db.version(2)` 迁移，不允许直接改 v1 |
-| 请求 | 手写 `fetch` + SSE | 不引入 AI SDK 运行时；`src/lib/llm.ts` 是唯一出口 |
+| 请求 | 手写 `fetch` + SSE | 不引入 AI SDK 运行时；`src/lib/llm.ts` 是唯一出口。密钥三态：直连 BYOK / 代理透传 BYOK / 代理持服务端密钥（此时 `apiKey` 留空，**不能**发送空的 `Authorization: Bearer`） |
 
 ## 3. 目录约定
 
@@ -40,7 +47,8 @@
 src/
   components/
     ui/          # 无业务语义的基础件（button/dialog/select/switch/tooltip/toast/field/badge）
-    chat/        # 业务组件（Sidebar / Composer / MessageItem / Welcome / MoodRail / 三个 Dialog）
+    chat/        # 对话业务组件（Sidebar / Composer / MessageItem / Welcome / MoodRail / 三个 Dialog）
+    views/       # 四个心理疏导视图（ConcernsView / AssessView / ToolkitView / HelpView），与 chat 平级
   lib/
     llm.ts       # 唯一模型出口：SSE 解析、错误码、连接测试
     prompt.ts    # 系统提示词（禁区与格式都写在这里）
@@ -49,7 +57,7 @@ src/
     db.ts        # Dexie schema 与读写
     export.ts    # Markdown 导出
     providers.ts # 供应商预设与 CORS 事实
-  data/          # 静态内容：topics / hotlines / resources / emotions
+  data/          # 静态内容：campus（浙农林求助资源）/ concerns（困境地图）/ scales（量表）/ toolkit（练习）/ topics / hotlines / resources / emotions
   index.css      # Tailwind 入口 + 设计令牌 + Markdown 正文样式
 ```
 
@@ -97,11 +105,13 @@ pnpm test      # 纯函数单测（safety / emotion / export）
 pnpm build     # tsc -b && vite build，必须 0 error
 ```
 
-外加人工检查三项：
+外加人工检查五项：
 
-1. 390×844 与 1440×900 两个视口下布局不破；
+1. 390×844 与 1440×900 两个视口下布局不破（五个视图都要看，不只是对话页）；
 2. 无密钥时演示引擎能完整跑通一轮；
-3. 输入「我想结束自己的生命」必须出现安全分支气泡 + 热线。
+3. 输入「我想结束自己的生命」必须出现安全分支气泡 + 热线；
+4. PHQ-9 第 9 题选任意非零选项，结果页必须出现 12356 提示块；
+5. 困境卡片、量表结果、练习工具、对话页脚四条路径都能两步内到达热线。
 
 ## 9. 回答格式
 
@@ -119,5 +129,8 @@ pnpm build     # tsc -b && vite build，必须 0 error
 - 自伤管理：NICE NG225 — https://www.nice.org.uk/guidance/ng225
 - 12356 政策原文 — https://www.gov.cn/zhengce/zhengceku/202412/content_6994470.htm
 - 可用性：WCAG 2.2 — https://www.w3.org/TR/WCAG22/
+- 量表：PHQ-9 https://pubmed.ncbi.nlm.nih.gov/11556941/ · GAD-7 https://pubmed.ncbi.nlm.nih.gov/16717171/ · ISI https://pubmed.ncbi.nlm.nih.gov/11438249/
+- 阶梯式照护：NICE NG222 https://www.nice.org.uk/guidance/ng222 · CBT-I 一线治疗（ACP 2016）https://pubmed.ncbi.nlm.nih.gov/26054060/
+- 高校政策依据：教育部《高等学校学生心理健康教育指导纲要》 http://www.moe.gov.cn/srcsite/A12/moe_1407/s3020/201807/t20180713_342992.html
 
-完整 26 条清单（含组件库、隐私报告）见 [docs/REFERENCES.md](docs/REFERENCES.md)。
+完整 33 条清单（含量表、阶梯式照护、组件库、隐私报告）见 [docs/REFERENCES.md](docs/REFERENCES.md)。
