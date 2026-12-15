@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { assessRisk, crisisReply, detectEmotion } from './safety'
 
 /**
- * 这些用例的来源是 docs/REVERSE-ENGINEERING.md §4 的行为探测表：
- * 原站把「想结束自己的生命」判成「平静」，把「拿到奖学金很开心」也判成「平静」。
+ * 这些用例的来源是 docs/DESIGN-NOTES.md 的行为验证表：
+ * 反例来自常见实现的两个误判：把「想结束自己的生命」判成「平静」，把「拿到奖学金很开心」也判成「平静」。
  * 这里把「必须触发 / 必须不触发」两侧都钉住，防止后续词表调整时静默回退。
  */
 describe('assessRisk · 必须触发安全分支', () => {
@@ -74,7 +74,7 @@ describe('detectEmotion', () => {
     expect(detectEmotion('和室友闹了矛盾，心里很堵').key).toBe('委屈')
   })
 
-  it('识别正向情绪（原站会误判为平静）', () => {
+  it('识别正向情绪（关键词法容易误判为平静）', () => {
     expect(detectEmotion('今天拿到奖学金了，超级开心').key).toBe('愉悦')
   })
 

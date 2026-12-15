@@ -3,7 +3,7 @@
 > 目的：把「为什么代理拿不到 Key」从一句抱怨变成可复现的清单。
 > 对象：`xinban-2` 静态站点 + `proxy/cloudflare-worker` 可选代理。
 > 方法：读代码定位每一处写入/读取/发送，再用 `pnpm test:worker`（8 条断言）与本地 e2e 固化。
-> 结论只描述本仓库的行为；原站服务端的行为见 [PROXY-REVERSE.md](PROXY-REVERSE.md)。
+> 结论只描述本仓库的行为；服务端持钥形态的观察见 [PROXY-NOTES.md](PROXY-NOTES.md)。
 
 ## 1. 密钥在哪里（事实表）
 

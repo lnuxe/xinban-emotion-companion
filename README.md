@@ -1,7 +1,7 @@
 # 心伴 · 大学生心理疏导陪伴
 
 > 面向中国大学生的**心理疏导**网页：困境地图 + 自评量表 + 自助练习 + 校园求助路径 + 陪伴式对话。
-> 逆向自 [xinban-emotion-companion](https://xinban-emotion-companion.app.workbuddy.host/?sharecode=HLPLIAA5GF)，重写为 **React 19 + TypeScript + Tailwind v4 + Radix/shadcn 风格组件**的纯静态应用，可直接托管在 GitHub Pages。
+> 用 **React 19 + TypeScript + Tailwind v4 + Radix/shadcn 风格组件**实现，纯静态、零后端，可直接托管在 GitHub Pages。
 
 [![Deploy](https://github.com/lnuxe/xinban-emotion-companion/actions/workflows/deploy.yml/badge.svg)](https://github.com/lnuxe/xinban-emotion-companion/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6d5bd0.svg)](LICENSE)
@@ -19,7 +19,7 @@
 
 ## 目录
 
-- [为什么重写](#为什么重写)
+- [设计取舍](#设计取舍)
 - [大学生心理疏导怎么做的](#大学生心理疏导怎么做的)
 - [功能](#功能)
 - [界面](#界面)
@@ -34,23 +34,20 @@
 
 ---
 
-## 为什么重写
+## 设计取舍
 
-原站是一个 Flask + 原生 JS 的单页应用：服务端做「主题语料检索（corpus_size = 12）+ 情绪分类 + 调大模型」，前端只有一个设置弹层和打字机效果。
-逆向记录（接口契约、语料结构、行为探测、发现的缺陷）见 **[docs/REVERSE-ENGINEERING.md](docs/REVERSE-ENGINEERING.md)**。
+心理陪伴类产品最常见的形态是「一个聊天框 + 一堆主题语料」。这个形态有三个绕不过去的坑，所以这一版一开始就把它们写进架构，而不是事后补：
 
-最关键的三个问题，也是这次重写的出发点：
-
-| 原实现 | 问题 | 本项目 |
+| 常见做法 | 风险 | 本项目怎么做 |
 | --- | --- | --- |
-| 危机文本「我想结束自己的生命」被标为情绪 **平静**，mode 仍是 ai | 危机识别形同虚设，全靠模型自觉 | **分层确定性识别**：被动念头 / 明确意图 / 计划与手段 / 近期行动四级，elevated 以上强制走安全分支，不交给模型改写 |
-| 密钥先存 localStorage，再 POST 给服务端 /api/config 落盘 | 密钥进了别人服务器；/api/status 还会回显打码后的 key | 纯前端 BYOK，密钥只在本机；可选 sessionStorage（关标签页即失效） |
-| 单文件 200 行 CSS + DOM 拼接，移动端只是缩小 | 无法维护、无暗色、无无障碍 | 组件化 + 设计令牌 + 暗色 + prefers-reduced-motion + 键盘可达 |
+| 危机信号交给模型自己判断，甚至被识别成「平静」继续闲聊 | 危机识别形同虚设，全靠模型自觉 | **分层确定性识别**：被动念头 / 明确意图 / 计划与手段 / 近期行动四级，elevated 以上强制走安全分支，不交给模型改写 |
+| 为了「方便」把密钥发到服务端保存，再由接口打码回显 | 密钥离开用户设备，额度与隐私都不受控 | 纯前端 BYOK，密钥只在本机；可选 sessionStorage（关标签页即失效）；需要服务端持钥时只用自己的代理 |
+| 单文件 CSS + DOM 拼接，移动端只是等比缩小 | 无法维护、无暗色、无无障碍 | 组件化 + 设计令牌 + 暗色 + prefers-reduced-motion + 键盘可达 |
 
 ## 大学生心理疏导怎么做的
 
-原站只有「一个聊天框 + 12 条主题语料」，学生不知道自己属于哪种困境，也不知道什么时候该找真人。
-这一版把**心理疏导拆成五个可以独立走完的环节**，对话只是其中之一：
+只给一个聊天框，学生往往不知道自己属于哪种困境，也不知道什么时候该找真人。
+所以这一版把**心理疏导拆成五个可以独立走完的环节**，对话只是其中之一：
 
 | 环节 | 做什么 | 依据 |
 | --- | --- | --- |
@@ -208,8 +205,7 @@ pnpm test:worker   # 8 条断言，把上面四类错配变成可复现的用例
 ```
 
 完整审计（每条成因的判定、P0/P1/P2 清单、四种方案对比）见
-[docs/KEY-FLOW-AUDIT.md](docs/KEY-FLOW-AUDIT.md)；原站服务端的代理行为见
-[docs/PROXY-REVERSE.md](docs/PROXY-REVERSE.md)。
+[docs/KEY-FLOW-AUDIT.md](docs/KEY-FLOW-AUDIT.md)。
 
 ## 校园求助资源（浙江农林大学）
 
@@ -241,7 +237,7 @@ pnpm test:worker   # 8 条断言，把上面四类错配变成可复现的用例
 
 - 协作与代码规范：[AGENTS.md](AGENTS.md)（目录约定、组件规范、安全红线、提交规范、验收门槛）
 - 「心伴」回复格式（给 Agent / 模型用的可执行规范）：[.cursor/skills/xinban-companion-reply/SKILL.md](.cursor/skills/xinban-companion-reply/SKILL.md)
-- 逆向分析记录：[docs/REVERSE-ENGINEERING.md](docs/REVERSE-ENGINEERING.md)
+- 设计笔记与取舍记录：[docs/DESIGN-NOTES.md](docs/DESIGN-NOTES.md)
 - 参考文献（含链接与读法）：[docs/REFERENCES.md](docs/REFERENCES.md)
 
 ## 参考文献

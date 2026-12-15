@@ -1,15 +1,14 @@
-# 模型代理逆向记录（Proxy Reverse）
+# 代理笔记 · 服务端持钥这条路能不能走
 
-> 目标：`https://xinban-emotion-companion.app.workbuddy.host/?sharecode=HLPLIAA5GF`
-> 问题：它的「模型 Key 代理」到底怎么实现的？我们能不能把这个代理"拿过来"？
+> 问题：把模型 Key 放在服务端、前端只发消息，这种代理该怎么实现？哪些结论可以从外部验证？
 > 方法：黑盒探测（curl 记录状态码 / 响应头 / body 片段）→ 框架指纹 → 能力边界 → 结论。
-> 配套：[KEY-FLOW-AUDIT.md](KEY-FLOW-AUDIT.md)（我们自己的密钥生命周期）、[REVERSE-ENGINEERING.md](REVERSE-ENGINEERING.md)（整体结构）。
+> 配套：[KEY-FLOW-AUDIT.md](KEY-FLOW-AUDIT.md)（本项目的密钥生命周期）、[DESIGN-NOTES.md](DESIGN-NOTES.md)（整体结构）。
 
 ## 1. 结论摘要
 
 1. **代理确实存在**：`POST /api/chat` 只接受 `{message, session_id}`，真正的大模型请求由服务端发起——所以它必然在服务端持有或透传 Key。
 2. **Key 不来自前端**：前端脚本里没有任何 Key 常量；设置弹层里的 `api_key` 字段是 **POST 到它自己的 `/api/config`**，写进服务端配置，`/api/status` 回显时永远打码。
-3. **拿不到的不是 Key，是实现**：/docs 403、/openapi.json 404、无公开仓库、无 stack trace 回显，只有 5 个行为端点。逆向只能到「契约 + 行为」，到不了「源码级实现」。
+3. **外部只有行为层**：/docs 403、/openapi.json 404、无公开仓库、无 stack trace 回显，只有 5 个行为端点。外部观察能拿到「契约 + 行为」，拿不到「源码级实现」。
 4. **也不可能"取得"别人的 Key**：Key 是它服务端配置的一部分，接口从不返回明文；任何"拿到 Key"的路径都只存在于它自己的服务器磁盘上。
 5. **正确的替代路径是自己实现一层代理**：本项目给出 Cloudflare Worker 版本，支持「BYOK 透传」与「服务端持 Key」两种模式（见 KEY-FLOW-AUDIT §6）。
 6. **它的代理形态是同步 JSON，不是流式**：`/api/chat` 一次性返回 `{emotion, mode, reply, source}`，前端用 `setInterval` 逐字打印，属于"假流式"。
@@ -57,7 +56,7 @@
 | 服务端 Key 明文 | ❌ 结构上不可达 | 仅存在于它服务器配置；接口永不返回 |
 | 复用它的代理 | ❌ | 代理跑在它域名下，且要 sharecode |
 
-结论一句话：**这是一次"服务端能力"而非"客户端逻辑"，能逆向出契约与行为，逆向不出代码；而 Key 属于服务端秘密，本来就不该、也不能被外部取得。**
+结论一句话：**这是"服务端能力"而非"客户端逻辑"，外部只能拿到契约与行为，拿不到代码；而 Key 属于服务端秘密，本来就不该、也不能被外部取得。**
 
 ## 5. 等价自建（本项目采用）
 
@@ -82,4 +81,4 @@ curl -s -X POST "$BASE/api/chat?$SC" -H 'Content-Type: application/json' \
   -d '{"message":"最近睡不好","session_id":"probe-1"}' | head -c 200  # 一次性 JSON
 ```
 
-> 探测仅针对公开可访问的行为面，不尝试任何绕过或攻击；原站与本项目无隶属关系。
+> 探测仅针对公开可访问的行为面，不尝试任何绕过或攻击。

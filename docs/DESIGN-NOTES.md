@@ -1,14 +1,13 @@
-# 逆向分析记录 · xinban-emotion-companion
+# 设计笔记 · 这类心理陪伴产品该怎么做
 
-> 目标：https://xinban-emotion-companion.app.workbuddy.host/?sharecode=HLPLIAA5GF
-> 目的：搞清楚它「是什么、怎么跑、哪里不可靠」，然后做一个更稳固、更好看的独立实现。
-> 方法：静态资源抓取 → 接口契约提取 → 行为探测（9 组输入）→ 缺陷归纳 → 重写。
+> 起点：心理陪伴类网页常见「一个聊天框 + 主题语料 + 服务端转发模型」的形态。
+> 目的：把这种形态里容易出问题的地方逐条拆开，再给出本项目的做法。
+> 方法：页面与接口形态观察 → 契约与数据流梳理 → 行为验证（9 组输入）→ 问题归纳 → 重新设计。
 >
-> 代理层的专项逆向（「模型 Key 代理到底怎么实现、能不能拿到」）单独写在
-> [PROXY-REVERSE.md](PROXY-REVERSE.md)；本项目自己的密钥生命周期审计写在
-> [KEY-FLOW-AUDIT.md](KEY-FLOW-AUDIT.md)。三份文档合起来才是完整的「它怎么跑」与「我们怎么跑」。
+> 代理层单独记在 [PROXY-NOTES.md](PROXY-NOTES.md)；本项目的密钥生命周期审计在
+> [KEY-FLOW-AUDIT.md](KEY-FLOW-AUDIT.md)。三份文档合起来是一次完整的设计复盘。
 
-## 1. 结构总览
+## 1. 常见形态的结构总览
 
 ```
 GET /                      → 单页 HTML（3326 B）
@@ -18,7 +17,7 @@ POST /api/chat             → JSON（无流式）
 GET  /api/status | POST /api/config | POST /api/test | POST /api/reset
 ```
 
-- 后端：Flask（404 页是 Werkzeug 默认页，/openapi.json 不存在，/docs 被前置网关拦成 403）。
+- 后端：Flask 系（404 页是 Werkzeug 默认页，/openapi.json 不存在，/docs 被前置网关拦成 403）。
 - 前端：原生 DOM 拼装，无框架、无构建；AI 回复用 setInterval 做「打字机」假流式。
 - 网关：静态资源与 API 都要带 sharecode，否则返回「链接不完整」HTML（HTTP 200，容易误判成正常页面）。
 
@@ -143,5 +142,5 @@ GET  /api/status | POST /api/config | POST /api/test | POST /api/reset
 
 ## 7. 结论
 
-原站的技术骨架是「语料检索 + 关键词情绪 + 单轮模型调用」，够用但不稳：**安全靠模型运气，可靠性靠静默降级，体验靠打字机**。
+这种形态的技术骨架是「语料检索 + 关键词情绪 + 单轮模型调用」，够用但不稳：**安全靠模型运气，可靠性靠静默降级，体验靠打字机**。
 本项目保留它真正有价值的部分（12 条主题语料的覆盖面、三段式回复结构、source 可解释性），把不可靠的部分换成确定性实现。

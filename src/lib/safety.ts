@@ -13,7 +13,7 @@ export interface SafetyVerdict {
 
 /**
  * 分层危机识别。
- * 设计原则（对应 docs/REVERSE-ENGINEERING.md 中原项目的缺陷）：
+ * 设计原则（对应 docs/DESIGN-NOTES.md 里归纳的常见缺陷）：
  *  1. 危机判定必须是确定性的、可测试的，不能依赖模型“心情好就识别”；
  *  2. 分级而不是二值：被动念头 / 明确意图 / 计划与手段 / 近期行动，处理方式不同；
  *  3. 命中后仍然要共情，不能只弹一个冷冰冰的热线；
@@ -132,7 +132,7 @@ const LEXICON: { key: EmotionKey; words: string[] }[] = [
 
 /**
  * 否定前缀的落点：被否定的情绪要「镜像」到对面，而不是简单减分。
- * 例：「他还**不高兴**」——不处理会被判成愉悦，这是原站同类问题的根源。
+ * 例：「他还**不高兴**」——不处理会被判成愉悦，这是关键词法最常见的误判来源。
  */
 const NEGATED_TARGET: Partial<Record<EmotionKey, EmotionKey>> = {
   愉悦: '低落',

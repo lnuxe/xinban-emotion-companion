@@ -2,7 +2,7 @@
 
 > 本文件是这个仓库的**唯一规范来源**。人、编码 Agent、Codex/Cursor 规则都以此为准。
 > 与本文冲突的临时指令一律作废；需要改规范时，先改这里，再改代码。
-> 参考文献与依据见 [docs/REFERENCES.md](docs/REFERENCES.md)；逆向结论见 [docs/REVERSE-ENGINEERING.md](docs/REVERSE-ENGINEERING.md)。
+> 参考文献与依据见 [docs/REFERENCES.md](docs/REFERENCES.md)；设计复盘见 [docs/DESIGN-NOTES.md](docs/DESIGN-NOTES.md)。
 
 ## 0. 项目一句话
 
