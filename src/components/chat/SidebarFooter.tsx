@@ -7,11 +7,22 @@ import { downloadMarkdown, toMarkdown } from '@/lib/export'
  * 单独成文件是为了让 Sidebar 保持在 250 行以内（AGENTS §4），
  * 并且抽屉里底部要跟着安全区走，逻辑集中在这里更好改。
  */
-export function SidebarFooter({ onOpenSettings }: { onOpenSettings: () => void }) {
+export function SidebarFooter({
+  onOpenSettings,
+  inDrawer = false,
+}: {
+  onOpenSettings: () => void
+  /** 抽屉形态下，打开模态框要同步关抽屉：否则 Radix 会把新对话框标成 aria-hidden，叠在一起 */
+  inDrawer?: boolean
+}) {
   const notify = useApp((s) => s.notify)
   const setUi = useApp((s) => s.setUi)
   const sessions = useApp((s) => s.sessions)
   const currentId = useApp((s) => s.currentId)
+
+  const openModal = (patch: { breathingOpen?: boolean; resourcesOpen?: boolean }) => {
+    setUi(inDrawer ? { ...patch, sidebarOpen: false } : patch)
+  }
 
   const exportCurrent = () => {
     const session = sessions.find((s) => s.id === currentId)
@@ -30,12 +41,12 @@ export function SidebarFooter({ onOpenSettings }: { onOpenSettings: () => void }
       <SideButton
         icon={<Wind className="h-4 w-4" />}
         label="呼吸与着陆"
-        onClick={() => setUi({ breathingOpen: true })}
+        onClick={() => openModal({ breathingOpen: true })}
       />
       <SideButton
         icon={<LifeBuoy className="h-4 w-4" />}
         label="危机资源"
-        onClick={() => setUi({ resourcesOpen: true })}
+        onClick={() => openModal({ resourcesOpen: true })}
       />
       <SideButton icon={<Settings className="h-4 w-4" />} label="模型设置" onClick={onOpenSettings} />
       <div className="mt-1 flex items-start gap-1.5 rounded-xl bg-ink-100/60 px-2.5 py-2 text-[10.5px] leading-relaxed text-ink-400 dark:bg-white/5">

@@ -23,6 +23,15 @@ export function BreathingDialog() {
   const [rounds, setRounds] = useState(0)
   const timer = useRef<number | null>(null)
   const audio = useRef<BreathAudio | null>(null)
+  const backdropDown = useRef(false)
+
+  const onBackdropDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    backdropDown.current = e.target === e.currentTarget
+  }
+  const onBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (backdropDown.current && e.target === e.currentTarget) setUi({ breathingOpen: false })
+    backdropDown.current = false
+  }
 
   useEffect(() => {
     if (!open) {
@@ -75,7 +84,13 @@ export function BreathingDialog() {
   const current = PHASES[phase]
 
   return (
-    <div className="fixed inset-0 z-[75] grid place-items-center bg-ink-950/55 p-4 backdrop-blur-sm" onClick={() => setUi({ breathingOpen: false })}>
+    <div
+      className="fixed inset-0 z-[75] grid place-items-center bg-ink-950/55 p-4 backdrop-blur-sm"
+      // 只认「从遮罩按下、也在遮罩上抬起」的点击。从抽屉里点「呼吸与着陆」时，
+      // 抽屉关闭后同一次点击会落到这层遮罩上，直接关掉刚打开的对话框。
+      onPointerDown={onBackdropDown}
+      onClick={onBackdropClick}
+    >
       <motion.div
         initial={{ opacity: 0, scale: 0.94 }}
         animate={{ opacity: 1, scale: 1 }}

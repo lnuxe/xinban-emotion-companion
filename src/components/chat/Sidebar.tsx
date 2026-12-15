@@ -237,7 +237,7 @@ export function Sidebar({ onOpenSettings, inDrawer = false }: { onOpenSettings: 
       </div>
 
       <div className="shrink-0 pb-[env(safe-area-inset-bottom)]">
-        <SidebarFooter onOpenSettings={onOpenSettings} />
+        <SidebarFooter onOpenSettings={onOpenSettings} inDrawer={inDrawer} />
       </div>
     </aside>
   )
