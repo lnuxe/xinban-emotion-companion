@@ -117,11 +117,12 @@ export function matchTopic(text: string): { entry: TopicEntry | null; score: num
   return { entry: bestScore > 0 ? best : null, score: bestScore }
 }
 
+/** icon 是 src/lib/icon-registry.ts 的 key，不是 emoji：渲染端统一用 <Icon name={...} /> */
 export const QUICK_TOPICS = [
-  { icon: '📚', label: '学业压力', text: '最近考试好多，感觉复习不完了' },
-  { icon: '🏠', label: '室友关系', text: '和室友闹了矛盾，心里很堵' },
-  { icon: '🌙', label: '感到孤独', text: '一个人待着的时候总觉得很孤独' },
-  { icon: '🧭', label: '未来迷茫', text: '不知道以后要做什么，很迷茫' },
-  { icon: '🌧', label: '情绪低落', text: '最近总是提不起劲，什么都不想做' },
-  { icon: '🫠', label: '睡不好', text: '凌晨三点还睡不着，脑子里全是事' },
+  { icon: 'pencil', label: '学业压力', text: '最近考试好多，感觉复习不完了' },
+  { icon: 'house', label: '室友关系', text: '和室友闹了矛盾，心里很堵' },
+  { icon: 'fog', label: '感到孤独', text: '一个人待着的时候总觉得很孤独' },
+  { icon: 'compass', label: '未来迷茫', text: '不知道以后要做什么，很迷茫' },
+  { icon: 'rain', label: '情绪低落', text: '最近总是提不起劲，什么都不想做' },
+  { icon: 'moon', label: '睡不好', text: '凌晨三点还睡不着，脑子里全是事' },
 ]

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronDown, ClipboardList, LifeBuoy, MessageCircle, Wrench } from 'lucide-react'
+import { ChevronDown, ClipboardList, LifeBuoy, Lightbulb, MessageCircle, Wrench } from 'lucide-react'
 import { TOOLS } from '@/data/toolkit'
 import { useApp } from '@/lib/store'
 import { Button } from '@/components/ui/button'
@@ -90,7 +90,7 @@ export function ToolkitView() {
                       </ol>
 
                       <p className="flex gap-1.5 rounded-xl bg-emerald-500/8 px-2.5 py-2 text-[11px] leading-relaxed text-emerald-800/90 dark:text-emerald-200/90">
-                        <span aria-hidden>💡</span>
+                        <Lightbulb className="mt-px h-3.5 w-3.5 shrink-0" strokeWidth={1.8} aria-hidden />
                         {t.tip}
                       </p>
 
