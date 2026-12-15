@@ -7,7 +7,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-6d5bd0.svg)](LICENSE)
 [![Stack](https://img.shields.io/badge/React%2019%20%C2%B7%20TS%20%C2%B7%20Tailwind%20v4-f2a184.svg)](#技术栈与组件库选型)
 
-在线体验：**https://lnuxe.github.io/xinban-emotion-companion/**
+在线体验：**https://lnuxe.github.io/xinban-emotion-companion-site/**
+
+> 本仓库是**私有源码仓库**；对外站点由构建产物仓库 [xinban-emotion-companion-site](https://github.com/lnuxe/xinban-emotion-companion-site) 发布（GitHub 免费账户的 Pages 不能挂在私有仓库上）。因此上面的 Actions 徽章在私有仓库里只有自己可见。
 
 无需密钥也能用（内置本地演示引擎）；填入任意 OpenAI 兼容平台的 Key 即变成真实的流式对话。
 
@@ -142,15 +144,25 @@ pnpm preview
 > 本地 dev 已内置 Vite 代理（/llm/zhipu、/llm/siliconflow、/llm/deepseek）。
 > 想在本地用不回 CORS 头的平台，把接口地址改成 /llm/zhipu/api/paas/v4 这类相对路径即可。
 
-## 部署到 GitHub Pages
+## 部署（私有源码 + 公开站点）
 
-仓库已带 [.github/workflows/deploy.yml](.github/workflows/deploy.yml)：推到 main 自动构建并发布。
+源码仓库设为私有后，GitHub 免费账户不再提供 Pages，所以站点从**构建产物仓库**发布：
+
+| 仓库 | 可见性 | 作用 |
+| --- | --- | --- |
+| `lnuxe/xinban-emotion-companion` | 私有 | 源码、测试、文档 |
+| `lnuxe/xinban-emotion-companion-site` | 公开 | 只放 `dist/`，Pages 从这里出 |
+
+两种发布方式，二选一：
 
 ```bash
-git remote add origin git@github.com:lnuxe/xinban-emotion-companion.git
-git push -u origin main
-# 首次需要在 Settings → Pages → Source 选择 "GitHub Actions"
+# 方式 A：本地发布（无需任何 secret）
+scripts/publish-site.sh "chore: 发布静态站点"
 ```
+
+方式 B：推到 main 后由 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) 自动发布，需要在
+Settings → Secrets 里配置 `SITE_PUSH_TOKEN`（对站点仓库有 contents:write 的 PAT）；没配置时该 job 自动跳过，
+构建与测试照常跑。
 
 vite.config.ts 里 base 设为 './'，因此项目站点（/repo-name/）与自定义域名都能直接用。
 
@@ -194,6 +206,10 @@ curl -s https://<worker>/health | jq   # 确认 mode=server-key
 ```bash
 pnpm test:worker   # 8 条断言，把上面四类错配变成可复现的用例
 ```
+
+完整审计（每条成因的判定、P0/P1/P2 清单、四种方案对比）见
+[docs/KEY-FLOW-AUDIT.md](docs/KEY-FLOW-AUDIT.md)；原站服务端的代理行为见
+[docs/PROXY-REVERSE.md](docs/PROXY-REVERSE.md)。
 
 ## 校园求助资源（浙江农林大学）
 

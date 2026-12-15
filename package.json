@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "description": "心伴 · 浙江农林大学心理疏导网页（困境地图 / 自评量表 / 自助练习 / 求助路径 / BYOK 对话）",
-  "homepage": "https://lnuxe.github.io/xinban-emotion-companion/",
+  "homepage": "https://lnuxe.github.io/xinban-emotion-companion-site/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/lnuxe/xinban-emotion-companion.git"

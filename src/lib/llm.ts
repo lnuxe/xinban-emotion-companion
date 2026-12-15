@@ -23,6 +23,15 @@ export class LLMError extends Error {
  * 这时如果仍然发送 `Authorization: Bearer `（空值），Worker 侧会把它当成客户端密钥，
  * 于是上游 401 —— 这正是「代理拿不到 key」最常见的成因。
  */
+/**
+ * 某些模型默认会先输出思维链（reasoning_content），max_tokens 偏小时正文直接是空字符串。
+ * 这里按模型名补一个关闭思考的开关，避免被误判成「请求成功但没有回复」。
+ * 依据：智谱 GLM-4.5 系列文档的 thinking 参数（见 docs/REFERENCES.md）。
+ */
+function bodyExtras(model: string): Record<string, unknown> {
+  return /^glm-4\.5/i.test(model) ? { thinking: { type: 'disabled' } } : {}
+}
+
 function authHeaders(settings: Pick<AppSettings, 'apiKey'>): Record<string, string> {
   const key = settings.apiKey.trim()
   return key ? { Authorization: 'Bearer ' + key } : {}
@@ -72,6 +81,7 @@ export async function streamChat({ settings, messages, signal, onDelta }: Stream
         temperature: settings.temperature,
         stream: settings.stream,
         max_tokens: 900,
+        ...bodyExtras(settings.model),
       }),
     })
   } catch (e) {
@@ -146,8 +156,9 @@ export async function testConnection(settings: AppSettings): Promise<{ ok: boole
       body: JSON.stringify({
         model: settings.model,
         messages: [{ role: 'user', content: '回复两个字：你好' }],
-        max_tokens: 8,
+        max_tokens: 16,
         stream: false,
+        ...bodyExtras(settings.model),
       }),
     })
     if (!res.ok) {

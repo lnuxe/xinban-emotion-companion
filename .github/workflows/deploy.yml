@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Build & Publish
 
 on:
   push:
@@ -7,11 +7,9 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: build
   cancel-in-progress: true
 
 jobs:
@@ -38,25 +36,48 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
-      # 代理自测：把「代理拿不到密钥」的四种成因固化成断言
+      # 代理自测：把「代理拿不到密钥」的几种成因固化成断言
       - name: Proxy self-test
         run: pnpm test:worker
 
       - name: Build
         run: pnpm build
 
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
+          name: dist
           path: dist
+          retention-days: 7
 
-  deploy:
+  # 站点发布到公开的构建产物仓库（源码仓库是私有的，免费账户不能直接开 Pages）
+  # 需要在仓库 Settings → Secrets 里配置 SITE_PUSH_TOKEN（对站点仓库有 contents:write 的 PAT）
+  publish:
     needs: build
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: site
+
+      - name: Check token
+        id: token
+        run: |
+          if [ -z "${{ secrets.SITE_PUSH_TOKEN }}" ]; then
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+            echo "未配置 SITE_PUSH_TOKEN，跳过发布（可用 scripts/publish-site.sh 本地发布）"
+          fi
+
+      - name: Push to site repo
+        if: steps.token.outputs.skip != '1'
+        env:
+          TOKEN: ${{ secrets.SITE_PUSH_TOKEN }}
+        run: |
+          cp site/index.html site/404.html
+          cd site
+          git init -q -b main
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/lnuxe/xinban-emotion-companion-site.git"
+          git add -A
+          git -c user.name=lnuxe -c user.email=lnuxe@users.noreply.github.com commit -qm "chore: 发布 ${{ github.sha }}"
+          git push -f origin main

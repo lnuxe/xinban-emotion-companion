@@ -29,7 +29,9 @@
   --color-ink-100: #efedf7;
   --color-ink-200: #dedbe9;
   --color-ink-300: #bdb8ce;
-  --color-ink-400: #918ba6;
+  /* ink-400 是「次要小字」主力色：原 #918ba6 对白底只有 3.0:1，低于 AGENTS §6 的 4.5:1。
+     改为 #736e88（约 4.7:1）；暗色下再覆盖回亮一档，见 .dark 块。 */
+  --color-ink-400: #736e88;
   --color-ink-500: #6b6580;
   --color-ink-600: #4e495f;
   --color-ink-700: #3a3647;
@@ -73,6 +75,8 @@
   }
   .dark {
     color-scheme: dark;
+    /* 暗底上把 ink-400 提亮，保证次要小字仍有 7:1 左右 */
+    --color-ink-400: #a49dba;
     --app-bg: #0f0e17;
     --surface: 24 22 34;
     --surface-muted: 30 28 42;

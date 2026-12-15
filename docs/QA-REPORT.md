@@ -68,6 +68,14 @@ dist/assets/vendor-*.js          261.54 kB │ gzip: 82.82 kB
 
 > 7 条全部位于既有 `chat/` 与 `ui/` 文件；本批新增的 `views/`、`data/`、`ui/icon.tsx` 中只有第 1 条与新增文件相关，且属「常量与组件同文件」的 Fast Refresh 提示，不影响构建与运行时。
 
+### 1.2 修复后复跑（`60b93be` 工作区）
+
+| 命令 | 结果 |
+| --- | --- |
+| `pnpm lint` | exit **0**，**46 个文件 / 6 warning / 0 error**（第 1 条随 `ICONS` 迁到 `src/lib/icon-registry.ts` 消失，其余 6 条不变） |
+| `pnpm test` | exit **0**，2 文件 / **24 passed**，237ms |
+| `pnpm build` | exit **0**，0 error，621ms；入口块 gzip 55.93 kB、vendor 82.92 kB（与修复前同量级，无体积回退） |
+
 ---
 
 ## 2. 五视图 × 双视口：布局与控制台
@@ -222,7 +230,7 @@ DOM 断言结果：
 
 ## 附加发现（不阻塞本次验收）
 
-1. **`QUICK_TOPICS` 是死代码**：`src/data/topics.ts` 导出后全仓库无引用（欢迎页用的是 `src/data/topics.ts` 之外的候选数据 + `Icon` 注册表）。删除它可同时清掉 6 处 emoji。
+1. **`QUICK_TOPICS` 仍是死代码**：`src/data/topics.ts` 导出后全仓库无引用（欢迎页用的是另一份候选数据 + `Icon` 注册表）。emoji 已换成注册表 key，但这份数据本身可以考虑删除。
 2. **校医院双号码只有一个 `tel:`**：`campus.ts` 里 `number: '0571-63740236 / 0571-63743505'` 但 `tel: '057163740236'`，第二个号码不可拨。
 3. **PHQ-9 结果页读数顺序**：见第 5 节「观察」。
 4. **`views/` 新文件行数**均在 250 行门槛内（ConcernsView 219 / AssessView 277 行——**AssessView 超出门槛 27 行**，AGENTS.md §4 要求 ≤250 行，建议拆分 quiz/result 两段）。
@@ -248,7 +256,8 @@ DOM 断言结果：
 | `concerns-expanded-1440.png` | 2880×1800 | 困境地图展开一张卡片（室友矛盾与宿舍关系） |
 | `assess-phq9-result-1440.png` | 2880×1800 | PHQ-9 第 9 题阳性 → 12356 提示块 |
 | `assess-gad7-result-1440.png` | 2880×1800 | GAD-7 结果页（对照组，无警示块） |
-| `tools-expanded-1440.png` | 2880×1800 | 练习工具展开一项（思维记录 ABC） |
+| `tools-expanded-1440.png` | 2880×1800 | 练习工具展开一项（思维记录 ABC）· 审计时点，含 💡 |
+| `tools-expanded-1440-postfix.png` | 2880×1800 | 练习工具展开（复查时点，💡 已换成 `Lightbulb`） |
 | `dark-1440-chat.png` | 2880×1800 | 暗色 · 对话 |
 | `dark-1440-concerns.png` | 2880×1800 | 暗色 · 困境地图 |
 | `dark-1440-assess.png` | 2880×1800 | 暗色 · 自评量表 |
@@ -264,7 +273,7 @@ DOM 断言结果：
 | `help.png` | 1400×875 | 求助路径 1440（中心信息卡 + 预约四步 + 四级顺序） |
 | `concerns.png` | 1400×875 | 困境地图展开「室友矛盾与宿舍关系」 |
 | `assess.png` | 1400×875 | PHQ-9 结果页（含 12356 提示块） |
-| `tools.png` | 1400×875 | 练习工具展开「思维记录（ABC）」 |
+| `tools.png` | 1400×875 | 练习工具展开「思维记录（ABC）」（复查时点，提示块图标为 lucide `Lightbulb`，无 emoji） |
 
 > `README.md` 第 109/113 行的图片标题（困境地图 / 量表结果 / 练习工具 / 求助路径）与新图内容一致，无需改文案。
 
@@ -291,4 +300,4 @@ node /Users/v_ldjnlin/Desktop/nixiang/_reverse/qa2/scan-emoji.mjs # emoji 扫描
 - 仅 Chromium；未跑 iOS Safari / Firefox 的字形与 `backdrop-filter` 差异。
 - 未做键盘 Tab 顺序与读屏（VoiceOver）的完整走查；仅确认交互元素有 `aria-label`（顶栏三个纯图标按钮）与 `aria-expanded`（折叠项）。
 - 本次验收未执行任何 git 写操作（未 commit / 未 push）；`_reverse/` 内容未复制进仓库（`docs/assets/` 仅四张成品截图）。
-- 说明：验收期间仓库出现了并行会话产生的提交 `bfddf86`（2026-12-15 17:24:58），提交内容包含本次生成的四张 `docs/assets/*.png`；`docs/QA-REPORT.md` 目前仍是未跟踪状态。
+- 说明：验收期间仓库出现两个由并行会话产生的提交——`bfddf86`（2026-12-15 17:24:58，包含本次生成的四张 `docs/assets/*.png` 与本报告初版）与 `60b93be`（`fix: 清掉最后 8 处 emoji 字符，图标全部走 lucide 组件`，含本报告 §1.1 的修复记录）。两者均非本次验收所提交。
