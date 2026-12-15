@@ -411,7 +411,10 @@ async function runModel(
         content:
           demo.content.replace(
             /（本地演示模式.*?）/s,
-            '（模型调用失败，已切到本地演示：' + (llmErr?.message ?? err.message) + '）',
+            '（模型调用失败，已切到本地演示：' +
+              (llmErr?.message ?? err.message) +
+              (llmErr?.hint ? '\n\n怎么办：' + llmErr.hint : '') +
+              '）',
           ),
         mode: 'demo',
         source: demo.source,
