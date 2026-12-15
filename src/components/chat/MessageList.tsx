@@ -25,11 +25,13 @@ export function MessageList({ onPick }: { onPick: (text: string) => void }) {
   useEffect(() => {
     const el = scroller.current
     if (!el || !stick.current) return
+    // 空态（欢迎页）比视口高，滚到底会把「嗨，我是心伴」推出屏幕，所以不滚
+    if (messages.filter((m) => m.role !== 'system').length === 0) return
     el.scrollTo({ top: el.scrollHeight, behavior: messages.length > 1 ? 'smooth' : 'auto' })
   }, [messages, streaming])
 
   return (
-    <div ref={scroller} className="relative flex-1 overflow-y-auto overscroll-contain">
+    <div ref={scroller} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
       {visible.length === 0 ? (
         <Welcome onPick={onPick} />
       ) : (

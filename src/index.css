@@ -85,6 +85,22 @@
 
   html, body, #root { height: 100%; }
 
+  /* 软键盘弹起时 iOS 只缩 visualViewport、不改布局视口，输入区会被盖住。
+     App 把 visualViewport.height 写进 --app-height，外壳跟着缩一档。 */
+  #root {
+    height: var(--app-height, 100%);
+    overflow: hidden;
+  }
+
+  /* 触屏上可点元素统一走即时响应，避免双击缩放带来的 300ms 延迟与误缩放 */
+  button, [role='button'], a, summary, label {
+    touch-action: manipulation;
+  }
+
+  textarea, input, [contenteditable='true'] {
+    touch-action: pan-y;
+  }
+
   body {
     margin: 0;
     background: var(--app-bg);

@@ -101,12 +101,12 @@ export function MessageItem({ message, isLast }: { message: ChatMessage; isLast:
           ) : null}
 
           {!isUser && message.content ? (
-            <div className="flex items-center gap-0.5 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+            <div className="flex items-center gap-0.5 opacity-100 transition [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
                     onClick={copy}
-                    className="rounded-md p-1 text-ink-400 transition hover:bg-ink-100 hover:text-ink-700 dark:hover:bg-white/10"
+                    className="grid h-9 w-9 place-items-center rounded-md text-ink-400 transition hover:bg-ink-100 hover:text-ink-700 dark:hover:bg-white/10"
                     aria-label="复制回复"
                   >
                     {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
@@ -119,7 +119,7 @@ export function MessageItem({ message, isLast }: { message: ChatMessage; isLast:
                   <TooltipTrigger asChild>
                     <button
                       onClick={() => regenerate()}
-                      className="rounded-md p-1 text-ink-400 transition hover:bg-ink-100 hover:text-ink-700 dark:hover:bg-white/10"
+                      className="grid h-9 w-9 place-items-center rounded-md text-ink-400 transition hover:bg-ink-100 hover:text-ink-700 dark:hover:bg-white/10"
                       aria-label="重新生成"
                     >
                       <RefreshCw className="h-3.5 w-3.5" />

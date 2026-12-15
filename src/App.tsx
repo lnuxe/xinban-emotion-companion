@@ -8,7 +8,7 @@ import { MoodRail } from '@/components/chat/MoodRail'
 import { SettingsDialog } from '@/components/chat/SettingsDialog'
 import { ResourcesDialog } from '@/components/chat/ResourcesDialog'
 import { BreathingDialog } from '@/components/chat/BreathingDialog'
-import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { Toaster } from '@/components/ui/toast'
 import { Button } from '@/components/ui/button'
@@ -18,6 +18,29 @@ import { ConcernsView } from '@/components/views/ConcernsView'
 import { AssessView } from '@/components/views/AssessView'
 import { ToolkitView } from '@/components/views/ToolkitView'
 import { HelpView } from '@/components/views/HelpView'
+
+/**
+ * 把 visualViewport 的高度写进 CSS 变量。
+ * iOS 键盘弹起时不改布局视口，只有 visualViewport 变矮；
+ * #root 用 var(--app-height) 跟着缩，输入区才不会被键盘顶到屏幕外。
+ */
+function useVisualViewportHeight() {
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const apply = () => {
+      document.documentElement.style.setProperty('--app-height', Math.round(vv.height) + 'px')
+    }
+    apply()
+    vv.addEventListener('resize', apply)
+    vv.addEventListener('scroll', apply)
+    return () => {
+      vv.removeEventListener('resize', apply)
+      vv.removeEventListener('scroll', apply)
+      document.documentElement.style.removeProperty('--app-height')
+    }
+  }, [])
+}
 
 const VIEW_TITLE: Record<string, string> = {
   chat: '',
@@ -41,6 +64,8 @@ export default function App() {
   const streaming = useApp((s) => s.streaming)
   const statusText = useApp((s) => s.statusText)
   const view = useApp((s) => s.view)
+
+  useVisualViewportHeight()
 
   useEffect(() => {
     void hydrate()
@@ -80,17 +105,16 @@ export default function App() {
   return (
     <TooltipProvider delayDuration={300}>
       <AmbientBackground />
-      <div className="flex h-full w-full">
-        <div className="hidden w-[272px] shrink-0 border-r border-[rgb(var(--border))] bg-[rgb(var(--surface))]/55 backdrop-blur-xl lg:block">
+      <div className="flex h-full w-full overflow-hidden">
+        <div className="hidden w-[248px] shrink-0 border-r border-[rgb(var(--border))] bg-[rgb(var(--surface))]/55 backdrop-blur-xl lg:block xl:w-[272px]">
           <Sidebar onOpenSettings={() => setUi({ settingsOpen: true })} />
         </div>
 
-        <main className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-14 shrink-0 items-center gap-2 border-b border-[rgb(var(--border))]/70 bg-[rgb(var(--surface))]/55 px-3 backdrop-blur-xl sm:px-4">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <header className="flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center gap-1.5 border-b border-[rgb(var(--border))]/70 bg-[rgb(var(--surface))]/55 px-2 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:gap-2 sm:px-4">
             <Button
               variant="ghost"
-              size="icon-sm"
-              className="lg:hidden"
+              className="h-10 w-10 shrink-0 lg:hidden"
               onClick={() => setUi({ sidebarOpen: true })}
               aria-label="打开对话列表"
             >
@@ -118,10 +142,15 @@ export default function App() {
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon-sm" className="lg:hidden" onClick={() => newSession()} aria-label="新对话">
+                  <Button
+                    variant="ghost"
+                    className="h-10 w-10 shrink-0 lg:hidden"
+                    onClick={() => newSession()}
+                    aria-label="新对话"
+                  >
                     <MessageSquarePlus className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
@@ -129,7 +158,12 @@ export default function App() {
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon-sm" onClick={() => setUi({ resourcesOpen: true })} aria-label="危机资源">
+                  <Button
+                    variant="ghost"
+                    className="h-10 w-10 shrink-0"
+                    onClick={() => setUi({ resourcesOpen: true })}
+                    aria-label="危机资源"
+                  >
                     <LifeBuoy className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
@@ -137,7 +171,12 @@ export default function App() {
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon-sm" onClick={() => setUi({ settingsOpen: true })} aria-label="模型设置">
+                  <Button
+                    variant="ghost"
+                    className="h-10 w-10 shrink-0"
+                    onClick={() => setUi({ settingsOpen: true })}
+                    aria-label="模型设置"
+                  >
                     <Settings2 className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
@@ -147,7 +186,7 @@ export default function App() {
                 <Button
                   variant="soft"
                   size="sm"
-                  className="ml-1 hidden gap-1.5 sm:inline-flex"
+                  className="ml-1 hidden min-h-10 gap-1.5 sm:inline-flex"
                   onClick={() => setUi({ settingsOpen: true })}
                 >
                   <Sparkles className="h-3.5 w-3.5" />
@@ -163,7 +202,7 @@ export default function App() {
               <Composer onSend={send} />
             </>
           ) : (
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
               {view === 'concerns' ? <ConcernsView /> : null}
               {view === 'assess' ? <AssessView /> : null}
               {view === 'tools' ? <ToolkitView /> : null}
@@ -180,8 +219,12 @@ export default function App() {
       </div>
 
       <Dialog open={sidebarOpen} onOpenChange={(v) => setUi({ sidebarOpen: v })}>
-        <DialogContent side="left" className="p-0">
-          <Sidebar onOpenSettings={() => setUi({ settingsOpen: true, sidebarOpen: false })} />
+        <DialogContent
+          side="left"
+          className="p-0 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]"
+        >
+          <DialogTitle className="sr-only">对话列表与导航</DialogTitle>
+          <Sidebar inDrawer onOpenSettings={() => setUi({ settingsOpen: true, sidebarOpen: false })} />
         </DialogContent>
       </Dialog>
 

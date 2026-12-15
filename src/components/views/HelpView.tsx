@@ -9,7 +9,7 @@ export function HelpView() {
   const setView = useApp((s) => s.setView)
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-3xl px-3 py-6 break-words sm:px-6 sm:py-8">
       <div className="flex items-center gap-2 text-[11.5px] font-semibold tracking-wide text-brand-600 dark:text-brand-300">
         <Icon name="buoy" className="h-4 w-4" />
         浙江农林大学 · 校园求助路径
@@ -22,7 +22,7 @@ export function HelpView() {
       </p>
 
       {/* 中心信息卡 */}
-      <section className="mt-6 overflow-hidden rounded-2xl border border-[rgb(var(--border))] bg-gradient-to-br from-brand-500/8 via-[rgb(var(--surface))] to-peach-400/8 p-5">
+      <section className="mt-5 overflow-hidden rounded-2xl border border-[rgb(var(--border))] bg-gradient-to-br from-brand-500/8 via-[rgb(var(--surface))] to-peach-400/8 p-4 sm:mt-6 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-500/12 text-brand-600 dark:text-brand-300">
             <Icon name="handshake" className="h-4 w-4" />
@@ -55,7 +55,10 @@ export function HelpView() {
             <ul className="mt-1.5 space-y-1.5">
               {CAMPUS.phones.map((p) => (
                 <li key={p.number} className="text-[12.5px] leading-tight text-ink-700 dark:text-ink-200">
-                  <a href={'tel:' + p.tel} className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
+                  <a
+                    href={'tel:' + p.tel}
+                    className="inline-flex min-h-10 items-center whitespace-nowrap font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                  >
                     {p.number}
                   </a>
                   <span className="ml-1 text-[11px] text-ink-500 dark:text-ink-400">{p.label}</span>
@@ -120,18 +123,20 @@ export function HelpView() {
             <li
               key={m.label}
               className={
-                'flex flex-wrap items-baseline gap-x-2 gap-y-1 px-3.5 py-2.5 text-[12.5px] ' +
+                'flex flex-wrap items-baseline gap-x-2 gap-y-0.5 px-3 py-2 text-[12.5px] sm:px-3.5 sm:py-2.5 ' +
                 (i % 2 ? 'bg-[rgb(var(--surface))]/60' : 'bg-[rgb(var(--surface))]/85')
               }
             >
-              <span className="font-medium text-ink-800 dark:text-ink-100">{m.label}</span>
-              <span className="text-[11.5px] text-ink-500 dark:text-ink-400">{m.detail}</span>
+              <span className="min-w-0 font-medium text-ink-800 dark:text-ink-100">{m.label}</span>
               <a
                 href={'tel:' + m.tel}
-                className="ml-auto shrink-0 font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                className="ml-auto inline-flex min-h-10 shrink-0 items-center whitespace-nowrap font-semibold text-brand-700 hover:underline dark:text-brand-300"
               >
                 {m.number}
               </a>
+              <span className="w-full text-[11.5px] leading-relaxed text-ink-500 sm:w-auto sm:flex-1 dark:text-ink-400">
+                {m.detail}
+              </span>
             </li>
           ))}
         </ul>
@@ -174,7 +179,7 @@ export function HelpView() {
               <p className="mt-0.5 text-[12.5px] font-medium text-ink-800 dark:text-ink-100">{h.name}</p>
               <a
                 href={h.tel ? 'tel:' + h.tel : undefined}
-                className="mt-0.5 inline-block text-[13px] font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                className="mt-0.5 inline-flex min-h-10 items-center whitespace-nowrap text-[13px] font-semibold text-brand-700 hover:underline dark:text-brand-300"
               >
                 {h.number}
               </a>
@@ -201,7 +206,7 @@ export function HelpView() {
               href={s.href}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex items-center gap-1 text-[11.5px] text-brand-700 hover:underline dark:text-brand-300"
+              className="inline-flex min-h-10 items-center gap-1 text-[11.5px] text-brand-700 hover:underline dark:text-brand-300"
             >
               {s.label}
               <ExternalLink className="h-2.5 w-2.5" />
@@ -211,7 +216,7 @@ export function HelpView() {
       </section>
 
       <div className="mt-6 flex flex-wrap gap-2">
-        <Button variant="primary" onClick={() => setView('chat')}>
+        <Button variant="primary" className="gap-1.5" onClick={() => setView('chat')}>
           先和心伴聊聊
           <ArrowRight className="h-3.5 w-3.5" />
         </Button>

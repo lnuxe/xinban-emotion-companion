@@ -38,7 +38,7 @@ export function Composer({ onSend }: { onSend: (text: string) => void }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-4">
+    <div className="mx-auto w-full max-w-3xl shrink-0 px-3 pb-[max(10px,env(safe-area-inset-bottom))] sm:px-4">
       <div
         className={cn(
           'rounded-[22px] border border-[rgb(var(--border))] bg-[rgb(var(--surface))]/92 p-2 shadow-[0_18px_50px_-24px_rgba(76,60,150,0.45)] backdrop-blur transition focus-within:border-brand-400/80 focus-within:shadow-[0_20px_60px_-26px_rgba(109,91,208,0.6)]',
@@ -57,12 +57,17 @@ export function Composer({ onSend }: { onSend: (text: string) => void }) {
           rows={1}
           placeholder="把想说的写在这里…"
           aria-label="消息输入框"
-          className="max-h-40 w-full resize-none bg-transparent px-2.5 py-2 text-[13.5px] leading-relaxed text-ink-800 outline-none placeholder:text-ink-400 dark:text-ink-100 sm:text-[14px]"
+          className="max-h-[min(10rem,32dvh)] w-full resize-none bg-transparent px-2.5 py-2 text-[13.5px] leading-relaxed text-ink-800 outline-none placeholder:text-ink-400 dark:text-ink-100 sm:text-[14px]"
         />
-        <div className="flex items-center gap-1 px-1 pb-0.5">
+        <div className="flex items-center gap-1 px-1">
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon-sm" onClick={() => setUi({ breathingOpen: true })} aria-label="呼吸练习">
+              <Button
+                variant="ghost"
+                className="h-10 w-10 shrink-0"
+                onClick={() => setUi({ breathingOpen: true })}
+                aria-label="呼吸练习"
+              >
                 <Wind className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
@@ -70,7 +75,12 @@ export function Composer({ onSend }: { onSend: (text: string) => void }) {
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon-sm" onClick={() => setUi({ resourcesOpen: true })} aria-label="危机资源">
+              <Button
+                variant="ghost"
+                className="h-10 w-10 shrink-0"
+                onClick={() => setUi({ resourcesOpen: true })}
+                aria-label="危机资源"
+              >
                 <LifeBuoy className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
@@ -81,18 +91,18 @@ export function Composer({ onSend }: { onSend: (text: string) => void }) {
               {value.length ? value.length + ' 字' : 'Shift + Enter 换行'}
             </span>
             {streaming ? (
-              <Button variant="secondary" size="sm" onClick={stop} className="gap-1.5">
+              <Button variant="secondary" onClick={stop} className="h-11 gap-1.5 rounded-xl px-4">
                 <Square className="h-3 w-3" fill="currentColor" />
                 停止
               </Button>
             ) : (
+              /* 发送键 ≥ 44×44：小屏拇指命中率 */
               <Button
                 variant="primary"
-                size="icon"
                 onClick={submit}
                 disabled={!value.trim()}
                 aria-label="发送"
-                className="rounded-xl"
+                className="h-11 w-11 rounded-xl"
               >
                 <ArrowUp className="h-4 w-4" />
               </Button>
@@ -100,7 +110,7 @@ export function Composer({ onSend }: { onSend: (text: string) => void }) {
           </div>
         </div>
       </div>
-      <p className="mt-2 text-center text-[10.5px] leading-relaxed text-ink-400">
+      <p className="mt-1.5 text-center text-[10.5px] leading-snug text-ink-400">
         心伴不是专业心理咨询或医疗诊断。若你处于紧急危险中，请立即拨打 <span className="font-semibold text-ink-500">110 / 120</span> 或心理援助热线{' '}
         <span className="font-semibold text-ink-500">12356</span>。
       </p>

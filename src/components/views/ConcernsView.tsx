@@ -24,7 +24,7 @@ export function ConcernsView() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6">
+    <div className="mx-auto w-full max-w-4xl px-3 pb-16 pt-5 break-words sm:px-6 sm:pt-6">
       <header className="mb-5">
         <div className="flex items-center gap-2 text-[12px] font-medium text-brand-600 dark:text-brand-300">
           <Compass className="h-4 w-4" />
@@ -68,14 +68,14 @@ export function ConcernsView() {
             >
               <button
                 onClick={() => setOpen(expanded ? null : c.id)}
-                className="flex w-full items-start gap-2.5 px-3.5 py-3 text-left"
+                className="flex min-h-11 w-full items-start gap-2.5 px-3 py-3 text-left sm:px-3.5"
                 aria-expanded={expanded}
               >
                 <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-300">
                   <Icon name={c.icon} className="h-3.5 w-3.5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex flex-wrap items-center gap-1.5">
                     <span className="text-[13.5px] font-semibold text-ink-800 dark:text-ink-50">{c.title}</span>
                     <span className="rounded-full bg-ink-100 px-1.5 py-0.5 text-[9.5px] text-ink-500 dark:bg-white/8 dark:text-ink-300">
                       {c.cat}
@@ -132,17 +132,21 @@ export function ConcernsView() {
                       </div>
 
                       <div className="flex flex-wrap gap-2 pt-0.5">
-                        <Button size="sm" variant="primary" className="gap-1.5" onClick={() => talk(c.opener)}>
+                        <Button
+                          variant="primary"
+                          className="min-h-10 flex-1 gap-1.5 sm:flex-none"
+                          onClick={() => talk(c.opener)}
+                        >
                           <MessageCircle className="h-3.5 w-3.5" />
                           就这件事和心伴聊聊
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setView('help')}>
+                        <Button variant="ghost" className="min-h-10 gap-1.5" onClick={() => setView('help')}>
                           <LifeBuoy className="h-3.5 w-3.5" />
                           去哪找帮助
                         </Button>
                         <Button
-                          size="sm"
                           variant="ghost"
+                          className="min-h-10"
                           onClick={() => {
                             navigator.clipboard?.writeText(c.actions.join('\n'))
                             useApp.getState().notify('三件事已复制到剪贴板')
@@ -185,7 +189,7 @@ function CatChip({
     <button
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] transition',
+        'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-[12px] transition',
         active
           ? 'border-brand-400/70 bg-brand-500/12 font-medium text-brand-800 dark:text-brand-200'
           : 'border-[rgb(var(--border))] text-ink-500 hover:border-brand-200 hover:text-ink-700 dark:text-ink-300',

@@ -36,7 +36,7 @@ export function ResourcesDialog() {
               key={t.id}
               onClick={() => setTab(t.id)}
               className={cn(
-                'flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12px] font-medium transition',
+                'flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12px] font-medium transition',
                 tab === t.id
                   ? 'bg-[rgb(var(--surface))] text-ink-800 shadow-sm dark:text-white'
                   : 'text-ink-500 hover:text-ink-700 dark:text-ink-400',
@@ -53,7 +53,7 @@ export function ResourcesDialog() {
             <div className="rounded-xl border border-rose-300/60 bg-rose-50 px-3 py-2.5 text-[11.5px] leading-relaxed text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-200">
               {EMERGENCY_NOTE}
             </div>
-            <ul className="max-h-[46vh] space-y-1.5 overflow-y-auto pr-1">
+            <ul className="max-h-[46vh] space-y-1.5 overflow-y-auto overscroll-contain pr-1">
               {HOTLINES.map((h) => (
                 <li
                   key={h.name}
@@ -63,7 +63,7 @@ export function ResourcesDialog() {
                   <span className="min-w-0 flex-1 truncate text-[12px] text-ink-700 dark:text-ink-200">{h.name}</span>
                   <a
                     href={'tel:' + (h.tel ?? h.number)}
-                    className="shrink-0 rounded-lg bg-brand-500/10 px-2 py-0.5 text-[12px] font-semibold tabular-nums text-brand-700 hover:bg-brand-500/18 dark:text-brand-300"
+                    className="inline-flex min-h-10 shrink-0 items-center rounded-lg bg-brand-500/10 px-2.5 text-[12px] font-semibold tabular-nums text-brand-700 hover:bg-brand-500/18 dark:text-brand-300"
                   >
                     {h.number}
                   </a>

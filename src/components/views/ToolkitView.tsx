@@ -13,7 +13,7 @@ export function ToolkitView() {
   const setView = useApp((s) => s.setView)
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6">
+    <div className="mx-auto w-full max-w-4xl px-3 pb-16 pt-5 break-words sm:px-6 sm:pt-6">
       <header className="mb-5">
         <div className="flex items-center gap-2 text-[12px] font-medium text-brand-600 dark:text-brand-300">
           <Wrench className="h-4 w-4" />
@@ -41,7 +41,7 @@ export function ToolkitView() {
             >
               <button
                 onClick={() => setOpen(expanded ? null : t.id)}
-                className="flex w-full items-center gap-3 px-3.5 py-3 text-left"
+                className="flex min-h-11 w-full items-center gap-3 px-3 py-3 text-left sm:px-3.5"
                 aria-expanded={expanded}
               >
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-300">
@@ -95,9 +95,8 @@ export function ToolkitView() {
                       </p>
 
                       <Button
-                        size="sm"
                         variant="primary"
-                        className="gap-1.5"
+                        className="min-h-10 w-full gap-1.5 sm:w-auto"
                         onClick={() => {
                           setView('chat')
                           void send(t.prompt)
@@ -121,11 +120,11 @@ export function ToolkitView() {
           联系校心理中心或拨打 12356。
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => setView('help')}>
+          <Button variant="ghost" className="min-h-10 gap-1.5" onClick={() => setView('help')}>
             <LifeBuoy className="h-3.5 w-3.5" />
             求助路径与热线
           </Button>
-          <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => setView('assess')}>
+          <Button variant="ghost" className="min-h-10 gap-1.5" onClick={() => setView('assess')}>
             <ClipboardList className="h-3.5 w-3.5" />
             先量一量
           </Button>

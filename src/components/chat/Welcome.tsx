@@ -17,7 +17,7 @@ export function Welcome({ onPick }: { onPick: (text: string) => void }) {
   const configured = Boolean(settings.baseUrl) && (Boolean(settings.apiKey) || isProxyEndpoint(settings.baseUrl))
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-1 pb-6 pt-6 sm:pt-10">
+    <div className="mx-auto w-full max-w-2xl px-3 pb-6 pt-5 sm:px-4 sm:pt-10">
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
@@ -37,11 +37,16 @@ export function Welcome({ onPick }: { onPick: (text: string) => void }) {
         <p className="mt-2 max-w-md text-[13.5px] leading-relaxed text-ink-500 dark:text-ink-300">
           这里没有评判，只有倾听。你可以从一件很小的事说起——今天最难熬的那半小时，或者只是“说不上来，但不太对”。
         </p>
-        <div className="mt-3 flex items-center gap-1.5 rounded-full border border-[rgb(var(--border))] bg-[rgb(var(--surface))]/70 px-3 py-1 text-[11px] text-ink-500 backdrop-blur dark:text-ink-300">
-          <Sparkles className="h-3 w-3 text-brand-500" />
-          {configured ? '已接入 ' + settings.model : '本地演示模式 · 无需密钥也能体验'}
+        <div className="mt-3 flex min-h-10 flex-wrap items-center justify-center gap-x-1.5 rounded-full border border-[rgb(var(--border))] bg-[rgb(var(--surface))]/70 px-3 py-1 text-[11px] text-ink-500 backdrop-blur dark:text-ink-300">
+          <Sparkles className="h-3 w-3 shrink-0 text-brand-500" />
+          <span className="min-w-0 truncate">
+            {configured ? '已接入 ' + settings.model : '本地演示模式 · 无需密钥也能体验'}
+          </span>
           {!configured ? (
-            <button onClick={() => setUi({ settingsOpen: true })} className="ml-1 font-semibold text-brand-600 hover:underline dark:text-brand-300">
+            <button
+              onClick={() => setUi({ settingsOpen: true })}
+              className="inline-flex h-10 items-center px-1 font-semibold text-brand-600 hover:underline dark:text-brand-300"
+            >
               接入模型
             </button>
           ) : null}
@@ -65,7 +70,7 @@ export function Welcome({ onPick }: { onPick: (text: string) => void }) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.12 + i * 0.04 }}
               onClick={() => onPick(c.opener)}
-              className="group flex items-center gap-2 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--surface))]/80 px-3 py-2.5 text-left text-[12.5px] font-medium text-ink-600 backdrop-blur transition hover:-translate-y-0.5 hover:border-brand-300 hover:text-brand-700 hover:shadow-lg hover:shadow-brand-500/10 dark:text-ink-200 dark:hover:text-brand-200"
+              className="group flex min-h-11 items-center gap-2 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--surface))]/80 px-3 py-2.5 text-left text-[12.5px] font-medium text-ink-600 backdrop-blur transition hover:-translate-y-0.5 hover:border-brand-300 hover:text-brand-700 hover:shadow-lg hover:shadow-brand-500/10 dark:text-ink-200 dark:hover:text-brand-200"
             >
               <Icon name={c.icon} className="h-4 w-4 shrink-0 text-brand-500" />
               <span className="truncate">{c.title}</span>
@@ -85,7 +90,7 @@ export function Welcome({ onPick }: { onPick: (text: string) => void }) {
           <button
             key={s}
             onClick={() => onPick(s)}
-            className="rounded-full border border-dashed border-[rgb(var(--border))] px-3 py-1 text-[11.5px] text-ink-500 transition hover:border-brand-300 hover:text-brand-600 dark:text-ink-400 dark:hover:text-brand-300"
+            className="inline-flex min-h-10 items-center rounded-full border border-dashed border-[rgb(var(--border))] px-3 text-[11.5px] text-ink-500 transition hover:border-brand-300 hover:text-brand-600 dark:text-ink-400 dark:hover:text-brand-300"
           >
             {s}
           </button>

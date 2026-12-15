@@ -2,7 +2,12 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- viewport-fit=cover：允许内容进入刘海区，安全区交给 env(safe-area-inset-*)；
+         interactive-widget：Android Chrome 键盘弹起时缩内容区，输入框不被盖住 -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <meta name="theme-color" content="#6d5bd0" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f0e17" media="(prefers-color-scheme: dark)" />
     <title>心伴 · 浙江农林大学心理疏导</title>
