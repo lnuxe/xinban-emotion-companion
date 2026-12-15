@@ -1,0 +1,12 @@
+---
+description: 心伴仓库规范入口
+globs: ["**/*"]
+alwaysApply: true
+---
+
+本仓库的一切规范以根目录 `AGENTS.md` 为准，回复格式以
+`.cursor/skills/xinban-companion-reply/SKILL.md` 为准。
+
+- 改安全相关代码前先读 AGENTS.md §1 红线与 §5 最低要求。
+- 改提示词或语料前先读 Skill 的四段式与禁区。
+- 引用文献时更新 `docs/REFERENCES.md` 与 README。

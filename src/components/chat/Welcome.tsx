@@ -1,0 +1,87 @@
+import { motion } from 'motion/react'
+import { ArrowUpRight, Heart, Sparkles } from 'lucide-react'
+import { QUICK_TOPICS } from '@/data/topics'
+import { SUGGESTED_REPLIES } from '@/lib/prompt'
+import { useApp } from '@/lib/store'
+
+export function Welcome({ onPick }: { onPick: (text: string) => void }) {
+  const settings = useApp((s) => s.settings)
+  const setUi = useApp((s) => s.setUi)
+  const configured = Boolean(settings.apiKey)
+
+  return (
+    <div className="mx-auto w-full max-w-2xl px-1 pb-6 pt-6 sm:pt-10">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="flex flex-col items-center text-center"
+      >
+        <div className="relative mb-5 grid h-16 w-16 place-items-center">
+          <span className="absolute inset-0 animate-pulse-ring rounded-full bg-brand-400/30" />
+          <span className="absolute inset-2 rounded-full bg-brand-400/25 blur-md" />
+          <span className="relative grid h-14 w-14 place-items-center rounded-[20px] bg-gradient-to-br from-brand-500 via-brand-600 to-peach-400 text-white shadow-xl shadow-brand-600/30">
+            <Heart className="h-6 w-6" fill="currentColor" />
+          </span>
+        </div>
+        <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-ink-800 sm:text-[30px] dark:text-white">
+          嗨，我是<span className="text-gradient">心伴</span>。
+        </h1>
+        <p className="mt-2 max-w-md text-[13.5px] leading-relaxed text-ink-500 dark:text-ink-300">
+          这里没有评判，只有倾听。你可以从一件很小的事说起——今天最难熬的那半小时，或者只是“说不上来，但不太对”。
+        </p>
+        <div className="mt-3 flex items-center gap-1.5 rounded-full border border-[rgb(var(--border))] bg-[rgb(var(--surface))]/70 px-3 py-1 text-[11px] text-ink-500 backdrop-blur dark:text-ink-300">
+          <Sparkles className="h-3 w-3 text-brand-500" />
+          {configured ? '已接入 ' + settings.model : '本地演示模式 · 无需密钥也能体验'}
+          {!configured ? (
+            <button onClick={() => setUi({ settingsOpen: true })} className="ml-1 font-semibold text-brand-600 hover:underline dark:text-brand-300">
+              接入模型
+            </button>
+          ) : null}
+        </div>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+        className="mt-8"
+      >
+        <p className="mb-2.5 px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-400">也许你想聊</p>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {QUICK_TOPICS.map((t, i) => (
+            <motion.button
+              key={t.label}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.12 + i * 0.04 }}
+              onClick={() => onPick(t.text)}
+              className="group flex items-center gap-2 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--surface))]/80 px-3 py-2.5 text-left text-[12.5px] font-medium text-ink-600 backdrop-blur transition hover:-translate-y-0.5 hover:border-brand-300 hover:text-brand-700 hover:shadow-lg hover:shadow-brand-500/10 dark:text-ink-200 dark:hover:text-brand-200"
+            >
+              <span className="text-[15px] leading-none">{t.icon}</span>
+              <span className="truncate">{t.label}</span>
+              <ArrowUpRight className="ml-auto h-3 w-3 shrink-0 opacity-0 transition group-hover:opacity-60" />
+            </motion.button>
+          ))}
+        </div>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.35 }}
+        className="mt-6 flex flex-wrap justify-center gap-1.5"
+      >
+        {SUGGESTED_REPLIES.map((s) => (
+          <button
+            key={s}
+            onClick={() => onPick(s)}
+            className="rounded-full border border-dashed border-[rgb(var(--border))] px-3 py-1 text-[11.5px] text-ink-500 transition hover:border-brand-300 hover:text-brand-600 dark:text-ink-400 dark:hover:text-brand-300"
+          >
+            {s}
+          </button>
+        ))}
+      </motion.div>
+    </div>
+  )
+}

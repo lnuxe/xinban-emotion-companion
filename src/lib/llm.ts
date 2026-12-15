@@ -1,0 +1,151 @@
+import type { AppSettings } from './types'
+
+export interface ChatTurn {
+  role: 'system' | 'user' | 'assistant'
+  content: string
+}
+
+export class LLMError extends Error {
+  code: string
+  hint?: string
+  constructor(code: string, message: string, hint?: string) {
+    super(message)
+    this.code = code
+    this.hint = hint
+  }
+}
+
+export function endpointOf(settings: Pick<AppSettings, 'baseUrl'>) {
+  const base = settings.baseUrl.trim().replace(/\/+$/, '')
+  if (!base) throw new LLMError('NO_BASE', '还没有填写接口地址')
+  return base + '/chat/completions'
+}
+
+function explain(status: number, raw: string): LLMError {
+  const snippet = raw.slice(0, 220).replace(/\s+/g, ' ')
+  if (status === 401 || status === 403)
+    return new LLMError('AUTH', '密钥无效或没有该模型权限', '检查 API Key 是否粘贴完整，或换一个模型。')
+  if (status === 404)
+    return new LLMError('MODEL', '模型或接口地址不存在：' + snippet, '模型名要与平台控制台完全一致，接口地址通常以 /v1 结尾。')
+  if (status === 429)
+    return new LLMError('RATE', '请求太频繁 / 余额不足', '等 30 秒再试，或到平台确认额度与限流。')
+  if (status >= 500) return new LLMError('UPSTREAM', '模型服务暂时不可用：' + snippet, '稍后重试，或先切到演示模式。')
+  return new LLMError('HTTP_' + status, '请求失败：' + snippet)
+}
+
+interface StreamOptions {
+  settings: AppSettings
+  messages: ChatTurn[]
+  signal: AbortSignal
+  onDelta: (chunk: string) => void
+}
+
+/** 流式调用 OpenAI 兼容的 /chat/completions，逐 token 回调 */
+export async function streamChat({ settings, messages, signal, onDelta }: StreamOptions): Promise<string> {
+  const url = endpointOf(settings)
+  let res: Response
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      signal,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + settings.apiKey,
+      },
+      body: JSON.stringify({
+        model: settings.model,
+        messages,
+        temperature: settings.temperature,
+        stream: settings.stream,
+        max_tokens: 900,
+      }),
+    })
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw e
+    throw new LLMError(
+      'NETWORK',
+      '连不上接口地址（通常是浏览器 CORS 限制或网络不通）',
+      '换用支持 CORS 的平台（硅基流动 / DeepSeek / OpenAI），或在 proxy/cloudflare-worker 部署一层代理。',
+    )
+  }
+
+  if (!res.ok) throw explain(res.status, await res.text().catch(() => ''))
+
+  if (!settings.stream) {
+    const data = await res.json()
+    const text = data?.choices?.[0]?.message?.content ?? ''
+    onDelta(text)
+    return text
+  }
+
+  const reader = res.body?.getReader()
+  if (!reader) throw new LLMError('NO_STREAM', '当前环境无法读取流式响应')
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let full = ''
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true })
+    const parts = buffer.split('\n')
+    buffer = parts.pop() ?? ''
+    for (const line of parts) {
+      const trimmed = line.trim()
+      if (!trimmed || !trimmed.startsWith('data:')) continue
+      const payload = trimmed.slice(5).trim()
+      if (payload === '[DONE]') continue
+      try {
+        const json = JSON.parse(payload)
+        const choice = json?.choices?.[0]
+        const delta: string = choice?.delta?.content ?? choice?.message?.content ?? ''
+        if (delta) {
+          full += delta
+          onDelta(delta)
+        }
+      } catch {
+        /* 厂商偶尔会插入非 JSON 心跳，忽略 */
+      }
+    }
+  }
+  return full
+}
+
+/** 连接测试：走一次极短的请求，给出可读的诊断结论 */
+export async function testConnection(settings: AppSettings): Promise<{ ok: boolean; message: string; detail?: string }> {
+  if (!settings.apiKey) return { ok: false, message: '还没有填 API Key' }
+  if (!settings.baseUrl) return { ok: false, message: '还没有填接口地址' }
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), 20000)
+  try {
+    const url = endpointOf(settings)
+    const res = await fetch(url, {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.apiKey },
+      body: JSON.stringify({
+        model: settings.model,
+        messages: [{ role: 'user', content: '回复两个字：你好' }],
+        max_tokens: 8,
+        stream: false,
+      }),
+    })
+    if (!res.ok) {
+      const err = explain(res.status, await res.text().catch(() => ''))
+      return { ok: false, message: err.message, detail: err.hint }
+    }
+    const data = await res.json()
+    const reply = data?.choices?.[0]?.message?.content ?? '（空回复）'
+    return { ok: true, message: '连接成功，模型回复：' + reply }
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') return { ok: false, message: '连接超时（20 秒）' }
+    if (e instanceof LLMError) return { ok: false, message: e.message, detail: e.hint }
+    return {
+      ok: false,
+      message: '连不上：' + (e as Error).message,
+      detail: '若平台不回 CORS 头，浏览器直连一定失败，请部署 proxy/cloudflare-worker 并把代理地址填入接口地址。',
+    }
+  } finally {
+    clearTimeout(timer)
+  }
+}

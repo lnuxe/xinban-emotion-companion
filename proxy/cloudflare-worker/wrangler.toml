@@ -1,0 +1,8 @@
+name = "xinban-proxy"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# 公开部署时建议把密钥放这里（wrangler secret put UPSTREAM_KEY），
+# 这样浏览器端就不用携带密钥。
+# [vars]
+# UPSTREAM_KEY = ""
