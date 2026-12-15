@@ -3,6 +3,10 @@
 > 一个把「不评判，只倾听」做进产品的开源情绪陪伴对话界面。
 > 逆向自 [xinban-emotion-companion](https://xinban-emotion-companion.app.workbuddy.host/?sharecode=HLPLIAA5GF)，重写为 **React 19 + TypeScript + Tailwind v4 + Radix/shadcn 风格组件**的纯静态应用，可直接托管在 GitHub Pages。
 
+[![Deploy](https://github.com/lnuxe/xinban-emotion-companion/actions/workflows/deploy.yml/badge.svg)](https://github.com/lnuxe/xinban-emotion-companion/actions/workflows/deploy.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-6d5bd0.svg)](LICENSE)
+[![Stack](https://img.shields.io/badge/React%2019%20%C2%B7%20TS%20%C2%B7%20Tailwind%20v4-f2a184.svg)](#技术栈与组件库选型)
+
 在线体验：**https://lnuxe.github.io/xinban-emotion-companion/**
 
 无需密钥也能用（内置本地演示引擎）；填入任意 OpenAI 兼容平台的 Key 即变成真实的流式对话。

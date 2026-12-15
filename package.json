@@ -4,6 +4,12 @@
   "version": "1.0.0",
   "type": "module",
   "description": "心伴 · 开源 AI 情绪陪伴对话界面（零后端 / BYOK / 危机识别）",
+  "homepage": "https://lnuxe.github.io/xinban-emotion-companion/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lnuxe/xinban-emotion-companion.git"
+  },
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
