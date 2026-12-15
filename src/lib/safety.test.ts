@@ -86,6 +86,14 @@ describe('detectEmotion', () => {
     expect(detectEmotion('我说了他，他还 不高兴').key).not.toBe('愉悦')
   })
 
+  it('指向自己的「讨厌」判低落，不是愤怒', () => {
+    expect(detectEmotion('我总觉得配不上别人，讨厌自己').key).toBe('低落')
+  })
+
+  it('对照：指向别人的「讨厌」仍是愤怒', () => {
+    expect(detectEmotion('他太过分了，我真的很讨厌他').key).toBe('愤怒')
+  })
+
   it('弱信号不给高置信，便于上层用主题兜底', () => {
     expect(detectEmotion('室友还 不高兴').confidence).toBeLessThan(0.8)
     expect(detectEmotion('今天拿到奖学金了，超级开心').confidence).toBeGreaterThanOrEqual(0.8)

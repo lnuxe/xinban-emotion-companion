@@ -140,7 +140,17 @@ const NEGATED_TARGET: Partial<Record<EmotionKey, EmotionKey>> = {
   焦虑: '平静',
 }
 
-/** 本地情绪识别：关键词打分 + 否定镜像，零成本、可离线、可测试 */
+/**
+ * 指向自己的「愤怒/委屈」词要镜像到低落。
+ * 例：「讨厌自己」被判成愤怒，回复就会去谈「界限被踩」，与内容完全错位——
+ * 汉语里同一批词（讨厌、气、恨）指向自己时表达的往往是自我否定，不是对外的怒。
+ */
+const SELF_DIRECTED_TARGET: Partial<Record<EmotionKey, EmotionKey>> = {
+  愤怒: '低落',
+  委屈: '低落',
+}
+
+/** 本地情绪识别：关键词打分 + 否定镜像 + 自我指向镜像，零成本、可离线、可测试 */
 export function detectEmotion(text: string): { key: EmotionKey; confidence: number } {
   const scores = new Map<EmotionKey, number>()
   const bump = (key: EmotionKey, v: number) => scores.set(key, (scores.get(key) ?? 0) + v)
@@ -153,7 +163,9 @@ export function detectEmotion(text: string): { key: EmotionKey; confidence: numb
         if (i < 0) break
         const before = text.slice(Math.max(0, i - 3), i)
         const negated = /(不|没|别|无)$/.test(before)
+        const selfDirected = /^(自己|我)/.test(text.slice(i + w.length, i + w.length + 2))
         if (negated) bump(NEGATED_TARGET[key] ?? key, 0.6)
+        else if (selfDirected && SELF_DIRECTED_TARGET[key]) bump(SELF_DIRECTED_TARGET[key], 1)
         else bump(key, 1)
         from = i + w.length
       }
