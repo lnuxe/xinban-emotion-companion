@@ -3,9 +3,39 @@
 > 起点：心理陪伴类网页常见「一个聊天框 + 主题语料 + 服务端转发模型」的形态。
 > 目的：把这种形态里容易出问题的地方逐条拆开，再给出本项目的做法。
 > 方法：页面与接口形态观察 → 契约与数据流梳理 → 行为验证（9 组输入）→ 问题归纳 → 重新设计。
+> 后续拿到完整源码（`app.py` 311 行 + 前端 335 行 + 语料 12 条），已逐条复核，修正 3 处推断，见 §0。
 >
 > 代理层单独记在 [PROXY-NOTES.md](PROXY-NOTES.md)；本项目的密钥生命周期审计在
 > [KEY-FLOW-AUDIT.md](KEY-FLOW-AUDIT.md)。三份文档合起来是一次完整的设计复盘。
+
+## 0. 源码复核：推断 vs 事实
+
+拿到源码后回看当初的黑盒结论，**大部分对上，有三处错**。留着这张表，是为了说明「从行为推测实现」能错到什么程度。
+
+| # | 当时的推断 | 源码事实 | 结论 |
+| --- | --- | --- | --- |
+| 1 | 密钥 POST 给 `/api/config` 后**落盘** | `runtime_config` 是进程内存字典，不写盘；重启即恢复 `.env` | ❌ 推断错，已改 |
+| 2 | 缺 sharecode 时返回 200，说明**授权在应用层** | `app.py` 里没有任何 sharecode 校验，拦截在网关层 | ❌ 推断错，已改 |
+| 3 | 危机文本被判「平静」是因为词表漏了这种说法 | 词表是 20 个子串匹配；「结束**自己**的生命」不含「结束生命」，确实漏判 | ✅ 成立，且根因更具体 |
+| 4 | 假流式 | `stream=False`、`max_tokens=600`、前端 `setInterval` 打字机 | ✅ 成立 |
+| 5 | 服务端持钥、前端无 key 常量 | 密钥优先级：网页设置（内存）> `.env`；前端只把 key POST 上去 | ✅ 成立 |
+| 6 | 语料检索 + 情绪识别 | 关键词计分，无命中即「平静」 | ✅ 成立 |
+
+### 源码里真正的缺陷（带行号）
+
+| 严重度 | 位置 | 问题 |
+| --- | --- | --- |
+| 高 | `app.py:200` | `POST /api/config` 无鉴权：任何拿到链接的人都能改写服务端在用的 key / base_url / model |
+| 高 | `app.py:79` | `has_valid_key()` 只校验「长度 > 20 且不以 `sk-在` 开头」，但报错文案写「sk- 开头」——非 sk- 的 key（如智谱）也能过，任意长垃圾串也能过 |
+| 高 | `app.py:41` | 危机识别是 20 个子串匹配，漏判「结束自己的生命」，也误判「我想死记硬背」 |
+| 中 | `app.py:98` | 情绪识别只覆盖语料的 12 类，正面情绪无条目，开心也判「平静」 |
+| 中 | `app.py:34` | `sessions` 无上限、无 TTL，只有手动 `/api/reset`；长期运行内存持续增长 |
+| 中 | `app.py:186` | `/api/status` 回显 `base_url` + `key_masked`（前 6 后 4）+ `key_from`，信息量超出必要 |
+| 中 | `app.py:141` | 同步调用 + 30s 超时：超时直接降级演示，用户体感是「答一半突然换人」 |
+| 低 | `app.py:27` | 没有 CORS 头，前端只能由 Flask 自己托管；想纯静态部署就卡住 |
+| 低 | `evaluate.py` | 所谓「6/6 评测」是项目构成 + 语料字段的结构检查，不是模型效果评测 |
+
+这张表也是本项目几条红线的来源：确定性危机分级（而非词表）、密钥不出本机、无后端无 status 接口。
 
 ## 1. 常见形态的结构总览
 
@@ -32,7 +62,7 @@ GET  /api/status | POST /api/config | POST /api/test | POST /api/reset
   "base_url": "https://open.bigmodel.cn/api/paas/v4",
   "corpus_size": 12,
   "key_from": "配置文件",
-  "key_masked": "c88258***************************************0D7W",
+  "key_masked": "ab12cd***************************************9xyz",
   "mode": "ai",
   "model": "glm-4.5-flash"
 }
@@ -69,7 +99,8 @@ GET  /api/status | POST /api/config | POST /api/test | POST /api/reset
 
 ### 其它
 
-- POST /api/config {api_key, base_url, model}：把前端密钥同步到服务端进程内存/配置文件。
+- POST /api/config {api_key, base_url, model}：把前端密钥同步到服务端**进程内存**（`runtime_config`），不写盘；
+  但该接口**没有任何鉴权**——拿到站点链接的人都能改服务端当前用的 key 与模型。
 - POST /api/test {api_key, base_url, model} → {ok, reply | error}。
 - POST /api/reset {session_id}：清服务端会话。
 
@@ -123,7 +154,7 @@ GET  /api/status | POST /api/config | POST /api/test | POST /api/reset
 | --- | --- | --- | --- |
 | 1 | 危机识别靠关键词表，且表里没有自伤/自杀词 | 高风险文本被标「平静」，mode 仍是 ai | 分级判定 + 强制安全分支（src/lib/safety.ts） |
 | 2 | 「平静」是兜底值 | 大量文本被误标平静，情绪面板失去意义 | 词表扩充 + 主题语料兜底 + 风险时不上「平静」 |
-| 3 | 密钥回传服务端并落盘 | 密钥离开本机 | 纯前端 BYOK；localStorage 或 sessionStorage |
+| 3 | 密钥回传服务端（存进程内存、接口可读可改，key_from 还会说明来源） | 密钥离开本机，且服务端凭据可被访客覆盖 | 纯前端 BYOK；localStorage 或 sessionStorage |
 | 4 | /api/status 泄漏 key_masked、corpus_size、key_from | 攻击面信息 | 无后端，无 status 接口 |
 | 5 | 无流式、无停止、无重试 | 等待焦虑、失败无法中断 | SSE 流式 + 停止 + 重新生成 |
 | 6 | 失败静默降级 | 用户以为在跟 AI 说话 | 气泡内标注「模型失败已降级」并 toast 提示 |

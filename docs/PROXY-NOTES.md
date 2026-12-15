@@ -19,7 +19,7 @@
 | --- | --- | --- | --- |
 | `GET /` | 200 | 3326 B HTML，无内联 Key | 纯静态壳 |
 | `GET /static/script.js` | 200（需 sharecode） | 10.5 KB，`fetch('/api/chat')` 单点调用 | 无客户端 Key |
-| `GET /api/status` | 200 | `{configured, mode, model, key_masked}` | 服务端持配置 |
+| `GET /api/status` | 200 | `{mode, model, base_url, key_masked, key_from}` | 服务端持配置（进程内存） |
 | `POST /api/chat` | 200 | `{emotion, mode, reply, source}` | 服务端代理上游 |
 | `POST /api/config` | 200 | 写配置回执 | **Key 落在它服务器** |
 | `POST /api/test` | 200 | 上游连通性结果 | 服务端发起探测 |
@@ -44,7 +44,8 @@
 - `/openapi.json` 的 404 页是 **Werkzeug 默认页** → Flask 系；
 - `/api/chat` 的响应体是**一次性 JSON**，无 `text/event-stream`，无 `chunked` 特征 → 同步调用上游；
 - 存在 `/api/config` + `/api/status`（打码回显）+ `/api/test` 三件套 → **配置持久化在服务端**，而不是每次请求带 Key；
-- 缺 sharecode 时返回 200 + 提示页 → 授权判断在**应用层**而不是网关，属于反常规设计（容易被误判成"页面正常"）。
+- 缺 sharecode 时返回 200 + 提示页 → 授权判断在**网关**而不是应用层（应用代码里没有任何 sharecode 校验），
+  且用 200 而不是 401，容易被误判成"页面正常"。
 
 ## 4. 为什么"实现级"拿不到
 
